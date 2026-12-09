@@ -422,3 +422,15 @@ html { scrollbar-gutter: stable; }
 }
 
 @media (max-width: 900px) { .film { padding-bottom: calc(84px + env(safe-area-inset-bottom)); min-height: 100vh; min-height: 100svh; } }
+
+/* ── one rhythm between sections ── */
+:root { --gap: clamp(64px, 7.5vw, 120px); }
+.series { padding-top: clamp(44px, 4.6vw, 72px); padding-bottom: var(--gap); }
+.collections { padding-top: var(--gap); padding-bottom: var(--gap); }
+.prices { padding-top: var(--gap); padding-bottom: var(--gap); }
+.range { padding-bottom: var(--gap); }
+.page, .pdp, .more { padding-bottom: var(--gap); }
+@media (max-width: 900px) {
+  :root { --gap: 64px; }
+  .series { padding-top: 32px; }
+}

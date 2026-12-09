@@ -542,20 +542,55 @@ function cart() {
   render();
 }
 
-/* Films play only while they are on screen, in the size the screen needs, and not at all on a
-   data-saving connection (the poster stands in). */
+/* Films are full 1080p in three encodings: AV1 (smallest), HEVC (Safari) and H.264 (everything).
+   Each device gets the smallest one it can decode smoothly, loaded only when the film comes on
+   screen and played only while it is there. A data-saving connection keeps the poster. */
+const FILM_TYPES = [
+  ['av1', 'video/mp4; codecs="av01.0.08M.08"'],
+  ['hevc', 'video/mp4; codecs="hvc1.1.6.L120.90"'],
+  ['h264', 'video/mp4; codecs="avc1.640028"'],
+];
+let filmFormat = null;
+async function bestFilmFormat() {
+  if (filmFormat) return filmFormat;
+  const probe = document.createElement('video');
+  for (const [name, type] of FILM_TYPES) {
+    if (name === 'h264') break;
+    if (!probe.canPlayType(type)) continue;
+    try {
+      if (navigator.mediaCapabilities && navigator.mediaCapabilities.decodingInfo) {
+        const info = await navigator.mediaCapabilities.decodingInfo({
+          type: 'file',
+          video: { contentType: type, width: 1920, height: 1080, bitrate: 1500000, framerate: 25 },
+        });
+        // a phone decoding in software would stutter and drain the battery: take the next format
+        if (!info.supported || !info.smooth || (touch && !info.powerEfficient)) continue;
+      }
+      filmFormat = name;
+      return name;
+    } catch (e) { /* fall through to the next format */ }
+  }
+  filmFormat = 'h264';
+  return filmFormat;
+}
+
 function film() {
   const videos = [...document.querySelectorAll('[data-film]')];
   if (!videos.length || reduced || (navigator.connection && navigator.connection.saveData)) return;
-  const small = matchMedia('(max-width: 900px)').matches;
   const io = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
+    entries.forEach(async (entry) => {
       const video = entry.target;
-      if (entry.isIntersecting) {
-        if (!video.getAttribute('src')) video.src = (small && video.dataset.small) || video.dataset.large;
-        const p = video.play();
-        if (p && p.catch) p.catch(() => {});
-      } else video.pause();
+      if (!entry.isIntersecting) { video.pause(); return; }
+      if (!video.getAttribute('src')) {
+        const name = video.dataset.film;
+        const format = await bestFilmFormat();
+        video.addEventListener('error', () => {
+          if (!video.src.endsWith('-h264.mp4')) { video.src = `/media/${name}-h264.mp4`; video.play().catch(() => {}); }
+        }, { once: true });
+        video.src = `/media/${name}-${format}.mp4`;
+      }
+      const p = video.play();
+      if (p && p.catch) p.catch(() => {});
     });
   }, { rootMargin: '300px 0px' });
   videos.forEach((v) => io.observe(v));
