@@ -1,0 +1,19 @@
+---
+import { Image } from 'astro:assets';
+import { rupees, type Product } from '../data/products';
+interface Props { p: Product; morph?: boolean }
+const { p, morph = true } = Astro.props;
+---
+<article class="tile" data-cat={p.cat}>
+  <a class="tile__link" href={`/products/${p.slug}/`}>
+    <div class="tile__img">
+      <Image src={p.image} alt={p.alt} width={700} height={700} widths={[280, 440, 700]} sizes="(max-width: 900px) 46vw, 24vw" fit="contain" quality={78} loading="lazy" transition:name={morph ? `product-${p.slug}` : undefined} />
+    </div>
+    <div class="tile__text">
+      <h3>{p.name}</h3>
+      <p>{p.short}</p>
+      <span class="label">{p.price ? `From ${rupees(p.price)}` : 'Price on request'}</span>
+    </div>
+  </a>
+  <button class="tile__add label" type="button" data-add={p.slug} aria-label={`Add ${p.name} to your order list`}>Add</button>
+</article>

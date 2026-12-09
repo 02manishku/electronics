@@ -1,0 +1,65 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Tile from '../../components/Card.astro';
+import { products, rupees, shop, orderLink, type Product } from '../../data/products';
+
+export function getStaticPaths() {
+  return products.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+interface Props { p: Product }
+const { p } = Astro.props;
+
+const og = await getImage({ src: p.image, width: 1200, format: 'jpg', quality: 82 });
+const others = [...products.filter((o) => o.cat === p.cat && o.slug !== p.slug), ...products.filter((o) => o.cat !== p.cat)].slice(0, 4);
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: p.name,
+  description: p.body.join(' '),
+  image: new URL(og.src, Astro.site).href,
+  category: p.cat,
+  ...(p.price && {
+    offers: { '@type': 'Offer', priceCurrency: 'INR', price: p.price, availability: 'https://schema.org/InStoreOnly', seller: { '@type': 'Organization', name: shop.name } },
+  }),
+};
+---
+<Base
+  title={`${p.name} | Garg Electricals, Delhi`}
+  description={`${p.short}. ${p.price ? `From ${rupees(p.price)} at` : 'Available at'} the Garg Electricals showroom, Budh Vihar, Delhi.`}
+  image={og.src}
+  jsonld={jsonld}
+>
+  <article class="pdp">
+    <div class="pdp__info">
+      <nav class="crumbs label" aria-label="Breadcrumb"><a href="/lighting/">Products</a><span>/</span><a href={`/lighting/#${encodeURIComponent(p.cat)}`}>{p.cat}</a></nav>
+      <h1 class="giant">{p.name}</h1>
+      <div class="series__copy">{p.body.map((t) => <p>{t}</p>)}</div>
+      <dl class="spec-table label">
+        {p.specs.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+      </dl>
+      <p class="pdp__price">{p.price ? rupees(p.price) : 'Price on request'}</p>
+      <div class="pdp__actions">
+        <div class="buy" data-buy={p.slug}>
+          <div class="qty" role="group" aria-label="Quantity">
+            <button type="button" data-step="-1" aria-label="One fewer">−</button>
+            <output data-qty>1</output>
+            <button type="button" data-step="1" aria-label="One more">+</button>
+          </div>
+          <button class="btn btn--fill label" type="button" data-add-many>Add to order list</button>
+        </div>
+        <a class="btn label" href={orderLink(p.sku)}>Ask about this on WhatsApp</a>
+        {p.reel && <a class="btn label" href={p.reel}>Watch the reel on Instagram</a>}
+      </div>
+      <p class="pdp__note">{p.price ? 'Price as posted on our Instagram, per piece. ' : ''}Rates change with stock and quantity. Ask for the bulk rate.</p>
+    </div>
+    <figure class="stage">
+      <Image src={p.image} alt={p.alt} widths={[700, 1100, 1400]} sizes="(max-width: 900px) 100vw, 58vw" loading="eager" fetchpriority="high" quality={84} transition:name={`product-${p.slug}`} />
+    </figure>
+  </article>
+
+  <section class="more">
+    <h2 class="mid">More from the showroom</h2>
+    <div class="tiles">{others.map((o) => <Tile p={o} />)}</div>
+  </section>
+</Base>

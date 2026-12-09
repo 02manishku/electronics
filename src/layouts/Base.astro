@@ -1,0 +1,170 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import { getImage } from 'astro:assets';
+import '@fontsource-variable/host-grotesk';
+import '../styles/site.css';
+import { shop, products, orderLink } from '../data/products';
+
+interface Props { title: string; description: string; image?: string; jsonld?: object | object[]; over?: boolean }
+const { title, description, image = '/share.jpg', jsonld, over = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(image, Astro.site);
+const path = Astro.url.pathname;
+
+// what the order list needs to know about each product
+const thumbs = await Promise.all(products.map((p) => getImage({ src: p.image, width: 160, height: 160, fit: 'contain', format: 'webp', quality: 70 })));
+const catalog = products.map((p, i) => ({ slug: p.slug, name: p.name, price: p.price ?? null, thumb: thumbs[i].src }));
+
+const business = {
+  '@context': 'https://schema.org',
+  '@type': 'LightingStore',
+  name: shop.name,
+  description: 'Wholesale lighting and electrical showroom in Budh Vihar, Delhi.',
+  url: Astro.site?.href,
+  telephone: shop.phone,
+  foundingDate: '1999',
+  image: ogImage.href,
+  address: { '@type': 'PostalAddress', streetAddress: shop.street, addressLocality: shop.city, postalCode: shop.pin, addressCountry: 'IN' },
+  sameAs: [shop.instagram, shop.facebook],
+};
+const ld = [business, ...(jsonld ? [jsonld].flat() : [])];
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{title}</title>
+<meta name="description" content={description}>
+<link rel="canonical" href={canonical}>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content={shop.name}>
+<meta property="og:title" content={title}>
+<meta property="og:description" content={description}>
+<meta property="og:url" content={canonical}>
+<meta property="og:image" content={ogImage}>
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#ffffff">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="format-detection" content="telephone=no">
+<ClientRouter />
+<script is:inline>
+  document.documentElement.classList.add('js');
+  setTimeout(function () { document.documentElement.classList.add('is-in'); }, 3000);
+</script>
+{ld.map((item) => <script type="application/ld+json" set:html={JSON.stringify(item)} />)}
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class:list={['nav', { 'nav--over': over }]} data-nav data-over={over ? '' : undefined}>
+  <a class="nav__logo" href="/">Garg Electricals</a>
+  <nav class="nav__links label" aria-label="Main">
+    <a href="/lighting/" aria-current={path.startsWith('/lighting') || path.startsWith('/products') ? 'page' : undefined}>Products</a>
+    <a href="/#prices">Prices</a>
+    <a href="/#visit">Showroom</a>
+    <a href={shop.instagram}>Instagram</a>
+  </nav>
+  <div class="nav__end">
+    <button class="nav__cta label" type="button" data-cart-open>Order list <b data-cart-count>0</b></button>
+    <button class="nav__toggle label" type="button" aria-expanded="false" aria-controls="menu" data-menu-toggle>Menu</button>
+  </div>
+</header>
+
+<div class="sheet" id="menu" data-menu aria-hidden="true">
+  <nav class="sheet__links" aria-label="Menu">
+    <a href="/lighting/" style="--i: 0"><span>Products</span></a>
+    <a href="/#prices" style="--i: 1"><span>Prices</span></a>
+    <a href="/#visit" style="--i: 2"><span>Showroom</span></a>
+    <a href={shop.instagram} style="--i: 3"><span>Instagram</span></a>
+  </nav>
+  <div class="sheet__foot">
+    <p>{shop.street}, {shop.city} {shop.pin}<br>Tuesday to Sunday, 10 am to 9 pm</p>
+    <a class="btn btn--fill label" href={orderLink()}>Message us on WhatsApp</a>
+    <a class="btn label" href={`tel:${shop.phone}`}>Call {shop.phoneDisplay}</a>
+  </div>
+</div>
+
+<main id="main"><slot /></main>
+
+<footer class="footer">
+  <div class="footer__top">
+    <p class="footer__say">Lights, fans and switches at wholesale prices. Send us your list and we reply with today's rate.</p>
+    <div class="footer__cta">
+      <button class="btn btn--cream label" type="button" data-cart-open>Open your order list</button>
+      <a class="btn btn--on-dark label" href={orderLink()}>Message us on WhatsApp</a>
+    </div>
+  </div>
+  <div class="footer__cols">
+    <div>
+      <span class="label">Showroom</span>
+      <ul>
+        <li>{shop.street}</li>
+        <li>{shop.city} {shop.pin}</li>
+        <li><a href={shop.maps}>Get directions</a></li>
+      </ul>
+    </div>
+    <div>
+      <span class="label">Hours</span>
+      <ul>
+        <li>Tuesday to Sunday</li>
+        <li>10 am to 9 pm</li>
+        <li>Closed Monday</li>
+      </ul>
+    </div>
+    <div>
+      <span class="label">Contact</span>
+      <ul>
+        <li><a href={`tel:${shop.phone}`}>{shop.phoneDisplay}</a></li>
+        <li><a href={orderLink()}>WhatsApp</a></li>
+        <li><a href={shop.instagram}>Instagram</a></li>
+        <li><a href={shop.facebook}>Facebook</a></li>
+      </ul>
+    </div>
+    <div>
+      <span class="label">Products</span>
+      <ul>
+        <li><a href="/lighting/">All products</a></li>
+        <li><a href="/lighting/#Recessed">Recessed lights</a></li>
+        <li><a href="/lighting/#Surface">Surface lights</a></li>
+        <li><a href="/lighting/#Fans">Fans</a></li>
+      </ul>
+    </div>
+  </div>
+  <p class="footer__word" aria-hidden="true" data-letters>Garg Electricals</p>
+  <p class="footer__legal label"><span>© {new Date().getFullYear()} Garg Electricals</span><span>Wholesale lighting since 1999</span><a href="#main">Back to top ↑</a></p>
+</footer>
+
+<aside class="cart" data-cart role="dialog" aria-modal="true" aria-label="Your order list" aria-hidden="true">
+  <header class="cart__head">
+    <h2 class="mid">Your order</h2>
+    <button class="cart__close label" type="button" data-cart-close>Close</button>
+  </header>
+  <ul class="cart__items" data-cart-items></ul>
+  <div class="cart__empty" data-cart-empty>
+    <p>Your list is empty. Add products as you browse, then send the whole list to the showroom in one WhatsApp message.</p>
+    <a class="btn label" href="/lighting/" data-cart-close>See the products</a>
+    <a class="btn label" href={orderLink()}>Message us without a list</a>
+  </div>
+  <div class="cart__foot" data-cart-foot hidden>
+    <div class="cart__fields">
+      <label><span class="label">Your name (optional)</span><input type="text" autocomplete="name" data-cart-name></label>
+      <label><span class="label">Delivery city or PIN (optional)</span><input type="text" autocomplete="postal-code" data-cart-place></label>
+    </div>
+    <p class="cart__total"><span class="label">Indicative total</span><b data-cart-total></b></p>
+    <a class="btn btn--fill label" href={orderLink()} target="_blank" rel="noopener" data-cart-send>Send order on WhatsApp</a>
+    <p class="cart__note">This opens WhatsApp with your list already written. The showroom replies with the final rate, stock and delivery.</p>
+  </div>
+</aside>
+<div class="scrim" data-cart-close></div>
+
+<div class="dock" data-dock>
+  <button class="btn btn--fill label" type="button" data-cart-open>Order list <b data-cart-count>0</b></button>
+  <a class="dock__call label" href={`tel:${shop.phone}`}>Call</a>
+</div>
+
+<script type="application/json" id="catalog" set:html={JSON.stringify({ phone: shop.whatsapp, items: catalog })} />
+<script>import '../scripts/site.js';</script>
+</body>
+</html>

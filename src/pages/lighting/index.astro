@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import Tile from '../../components/Card.astro';
+import { products, categories } from '../../data/products';
+---
+<Base
+  title="Products | Garg Electricals, Budh Vihar, Delhi"
+  description="COB downlights, linear lights, cylinder lights, LED panels, strips and BLDC fans with prices, from the Garg Electricals showroom in Delhi."
+>
+  <section class="page" id="catalogue">
+    <h1 class="giant">Products</h1>
+    <p class="page__intro">{products.length} products from the showroom, with the price where we have posted one. Prices change with stock and quantity, so ask on WhatsApp for the day's rate.</p>
+    <div class="chips" data-chips="#catalogue">
+      <button class="chip label is-on" data-filter="All" aria-pressed="true">All</button>
+      {categories.map((c) => <button class="chip label" data-filter={c} aria-pressed="false">{c}</button>)}
+    </div>
+    <h2 class="skip">All products</h2>
+    <div class="tiles">
+      {products.map((p) => <Tile p={p} />)}
+    </div>
+  </section>
+</Base>
