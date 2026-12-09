@@ -190,29 +190,61 @@ function nav() {
   }
 }
 
-/* The big tile in a series shows the product under the pointer. */
+/* The big tile in a series shows the product whose row sits at the middle of the screen as the
+   page scrolls (on a phone: the middle of what shows under the pinned tile). A mouse over a row,
+   or keyboard focus on it, shows that one at once. */
 function stageSwap() {
-  const img = document.querySelector('[data-stage] img');
-  if (!img) return;
-  let current = img.getAttribute('src');
-  document.querySelectorAll('[data-stage-src]').forEach((row) => {
-    const show = () => {
-      const next = row.dataset.stageSrc;
-      if (next === current) return;
-      current = next;
-      gsap.to(img, {
-        opacity: 0, scale: 1.04, duration: 0.22, ease: 'power2.in',
-        onComplete: () => {
-          img.src = next;
-          img.alt = row.dataset.stageAlt || '';
-          const back = () => gsap.fromTo(img, { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.7, ease: EASE });
-          img.complete ? back() : img.addEventListener('load', back, { once: true });
-        },
-      });
-    };
-    row.addEventListener('pointerenter', show);
-    row.addEventListener('focusin', show);
+  const stage = document.querySelector('[data-stage]');
+  const img = stage && stage.querySelector('img');
+  const rows = [...document.querySelectorAll('[data-stage-src]')];
+  if (!img || !rows.length) return;
+  const list = rows[0].closest('.rows');
+  let active = null;
+
+  const show = (row) => {
+    if (row === active) return;
+    active = row;
+    rows.forEach((r) => r.classList.toggle('is-active', r === row));
+    list.classList.add('has-active');
+    const next = row.dataset.stageSrc;
+    if (img.getAttribute('src') === next) return;
+    const swap = () => { img.src = next; img.alt = row.dataset.stageAlt || ''; };
+    gsap.killTweensOf(img);
+    if (reduced) { swap(); gsap.set(img, { opacity: 1, scale: 1 }); return; }
+    // the new picture goes in at once and settles; no step can leave the tile empty
+    swap();
+    gsap.fromTo(img, { opacity: 0, scale: 0.965 }, { opacity: 1, scale: 1, duration: 0.55, ease: EASE });
+  };
+
+  rows.forEach((row) => {
+    row.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(row); });
+    row.addEventListener('focusin', () => show(row));
+    const warm = new Image();   // have every picture ready, so a swap never waits on the network
+    warm.src = row.dataset.stageSrc;
   });
+
+  let queued = false;
+  const pick = () => {
+    queued = false;
+    const box = list.getBoundingClientRect();
+    if (box.bottom < 0 || box.top > innerHeight) return;
+    const tile = stage.getBoundingClientRect();
+    const stacked = tile.width > innerWidth * 0.8;
+    const focus = stacked ? (Math.max(tile.bottom, 0) + innerHeight) / 2 : innerHeight / 2;
+    let best = rows[0];
+    let gap = Infinity;
+    rows.forEach((row) => {
+      const r = row.getBoundingClientRect();
+      const d = Math.abs((r.top + r.bottom) / 2 - focus);
+      if (d < gap) { gap = d; best = row; }
+    });
+    show(best);
+  };
+  const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(pick); } };
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll);
+  cleanups.push(() => { removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); });
+  pick();
 }
 
 /* Category chips filter the tiles in their section. */

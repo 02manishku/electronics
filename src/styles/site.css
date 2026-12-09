@@ -389,3 +389,19 @@ html.intro:not(.is-in) .nav { visibility: hidden; }
 
 /* keep the page width steady while the intro holds the scroll */
 html { scrollbar-gutter: stable; }
+
+/* ── series: the row at the middle of the screen is the one on show ── */
+.rows.has-active .row > * { opacity: .36; transition: opacity .4s; }
+.rows.has-active .row.is-active > * { opacity: 1; }
+.rows.has-active .rows__item .row__add { opacity: .5; transition: opacity .4s; }
+.rows.has-active .rows__item:has(.row.is-active) .row__add { opacity: 1; }
+
+@media (max-width: 900px) {
+  /* phone: the heading and text first, then the product tile pinned under the bar while its list scrolls beneath it */
+  .series > div:first-child { display: contents; }
+  .series > div:first-child > .giant { order: 1; }
+  .series .series__copy { order: 2; margin-top: 0; }
+  .series .stage { order: 3; position: sticky; top: var(--nav); z-index: 2; height: 38vh; height: 38svh; aspect-ratio: auto; margin: 0 calc(var(--pad) * -1); }
+  .series .rows { order: 4; margin-top: 0; }
+  .series .btn { order: 5; margin-top: 0; }
+}
