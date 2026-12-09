@@ -31,7 +31,6 @@ const LAMPS = [
 
 function lightsOn(hero, img, words) {
   const root = document.documentElement;
-  try { sessionStorage.setItem('garg-intro', '1'); } catch (e) {}
 
   const veil = document.createElement('canvas');
   veil.className = 'hero__veil';
@@ -172,6 +171,23 @@ function nav() {
   addEventListener('resize', set);
   cleanups.push(() => { removeEventListener('scroll', set); removeEventListener('resize', set); });
   set();
+
+  // on the home page the logo goes back to the top and switches the lights on again
+  const logo = document.querySelector('.nav__logo');
+  const hero = document.querySelector('.hero');
+  if (logo && hero && !reduced) {
+    logo.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (document.querySelector('.hero__veil')) return;
+      if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
+      scrollTo(0, 0);
+      const words = hero.querySelectorAll('h1 .w > span');
+      gsap.killTweensOf([words, '.hero__foot > *', '.nav > *']);
+      gsap.set(words, { yPercent: 0 });
+      gsap.set('.hero__foot > *, .nav > *', { y: 0, opacity: 1 });
+      lightsOn(hero, hero.querySelector('img'), words);
+    });
+  }
 }
 
 /* The big tile in a series shows the product under the pointer. */
@@ -544,4 +560,9 @@ function stop() {
 }
 
 document.addEventListener('astro:before-swap', stop);
+document.addEventListener('astro:after-swap', () => {
+  const root = document.documentElement;
+  root.classList.add('js');
+  if (document.querySelector('.hero') && !reduced) root.classList.add('intro');
+});
 document.addEventListener('astro:page-load', start);

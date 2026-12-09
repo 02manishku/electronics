@@ -53,9 +53,10 @@ const ld = [business, ...(jsonld ? [jsonld].flat() : [])];
 <script is:inline define:vars={{ over }}>
   var root = document.documentElement;
   root.classList.add('js');
-  // first visit to the home page in this tab: the lights come on
+  // every time the home page is opened or reloaded, the lights come on
+  // (moving between pages inside the site does not replay it)
   try {
-    if (over && !sessionStorage.getItem('garg-intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('intro');
+    if (over && !matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('intro');
   } catch (e) {}
   setTimeout(function () { root.classList.add('is-in'); }, 3000);
 </script>
