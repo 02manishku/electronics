@@ -380,3 +380,12 @@ main { position: relative; z-index: 1; background: var(--bg); }
   .tile__text { padding-bottom: 12px; }
   .dock .btn b { margin-right: auto; }
 }
+
+/* ── first visit: the hero is dark until its lights come on ── */
+.hero { background: #070707; }
+.hero > .hero__veil { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+html.intro:not(.is-in) .hero > img { visibility: hidden; }
+html.intro:not(.is-in) .nav { visibility: hidden; }
+
+/* keep the page width steady while the intro holds the scroll */
+html { scrollbar-gutter: stable; }

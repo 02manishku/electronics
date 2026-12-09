@@ -13,6 +13,126 @@ let ctx = null;
 let tick = null;
 const cleanups = [];
 
+/* First visit: the room is dark and its lights come on one by one, far to near, until the whole
+   photograph is lit. A canvas of darkness lies over the hero picture; each lamp punches a soft hole
+   in it at its own place in the photograph, then the darkness clears. A tap, a key or a scroll
+   hurries it along. */
+const LAMPS = [
+  // x, y: the lamp in the photograph (0 to 1); r: its size; px, py: where its pool of light falls, in r
+  { x: 0.418, y: 0.460, r: 0.050, px: 1.55, py: 1.5 },
+  { x: 0.478, y: 0.407, r: 0.060, px: 1.55, py: 1.7 },
+  { x: 0.545, y: 0.343, r: 0.075, px: 1.45, py: 1.6 },
+  { x: 0.621, y: 0.268, r: 0.090, px: 1.55, py: 1.3 },
+  { x: 0.722, y: 0.177, r: 0.110, px: 1.2, py: 1.3 },
+  { x: 0.850, y: 0.063, r: 0.130, px: 0.6, py: 1.4 },
+  { x: 0.864, y: 0.480, r: 0.085, px: 0, py: 1.1 },
+  { x: 0.930, y: 0.470, r: 0.085, px: 0, py: 1.1 },
+];
+
+function lightsOn(hero, img, words) {
+  const root = document.documentElement;
+  try { sessionStorage.setItem('garg-intro', '1'); } catch (e) {}
+
+  const veil = document.createElement('canvas');
+  veil.className = 'hero__veil';
+  veil.setAttribute('aria-hidden', 'true');
+  img.after(veil);
+  const g = veil.getContext('2d');
+  const state = LAMPS.map(() => ({ on: 0, flare: 0 }));
+  const flood = { v: 0 };
+  let cw = 1, ch = 1, dw = 1, dh = 1, ox = 0, oy = 0;
+
+  const fit = () => {
+    const box = hero.getBoundingClientRect();
+    cw = veil.width = Math.max(2, Math.round(box.width / 2));
+    ch = veil.height = Math.max(2, Math.round(box.height / 2));
+    const iw = img.naturalWidth || 1672;
+    const ih = img.naturalHeight || 941;
+    const scale = Math.max(cw / iw, ch / ih);   // the photograph is object-fit: cover at 60% 40%
+    dw = iw * scale; dh = ih * scale;
+    ox = (cw - dw) * 0.6; oy = (ch - dh) * 0.4;
+  };
+
+  const spot = (x, y, radius, inner, mid) => {
+    if (radius <= 0.5) return;
+    const grad = g.createRadialGradient(x, y, 0, x, y, radius);
+    grad.addColorStop(0, inner);
+    grad.addColorStop(0.5, mid);
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = grad;
+    g.beginPath();
+    g.arc(x, y, radius, 0, Math.PI * 2);
+    g.fill();
+  };
+
+  const draw = () => {
+    g.globalCompositeOperation = 'source-over';
+    g.fillStyle = '#070707';
+    g.fillRect(0, 0, cw, ch);
+    g.globalCompositeOperation = 'destination-out';
+    LAMPS.forEach((lamp, i) => {
+      const on = state[i].on;
+      if (on <= 0) return;
+      const x = ox + lamp.x * dw;
+      const y = oy + lamp.y * dh;
+      const r = lamp.r * dw;
+      spot(x, y, r * 1.15 * on, 'rgba(0,0,0,1)', 'rgba(0,0,0,.75)');
+      spot(x + lamp.px * r, y + lamp.py * r, r * 2.6 * on, `rgba(0,0,0,${0.95 * on})`, `rgba(0,0,0,${0.5 * on})`);
+    });
+    if (flood.v > 0) spot(ox + 0.72 * dw, oy + 0.34 * dh, flood.v * Math.hypot(cw, ch) * 1.7, 'rgba(0,0,0,1)', 'rgba(0,0,0,.9)');
+    g.globalCompositeOperation = 'lighter';
+    LAMPS.forEach((lamp, i) => {
+      const f = state[i].flare;
+      if (f <= 0) return;
+      spot(ox + lamp.x * dw, oy + lamp.y * dh, lamp.r * dw * 1.5, `rgba(255,198,140,${0.6 * f})`, `rgba(255,170,100,${0.18 * f})`);
+    });
+  };
+
+  const hurry = () => tl.timeScale(6);
+  const events = ['pointerdown', 'keydown', 'wheel', 'touchmove'];
+  const onResize = () => { fit(); draw(); };
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    veil.remove();
+    root.classList.remove('intro');
+    root.style.overflow = '';
+    if (lenis) lenis.start();
+    events.forEach((name) => removeEventListener(name, hurry));
+    removeEventListener('resize', onResize);
+  };
+
+  const tl = gsap.timeline({ paused: true, onUpdate: draw, onComplete: finish });
+  LAMPS.forEach((lamp, i) => {
+    const t = 0.35 + i * 0.17;
+    tl.to(state[i], { flare: 1, duration: 0.05, ease: 'none' }, t)
+      .to(state[i], { flare: 0.2, duration: 0.05, ease: 'none' }, t + 0.05)
+      .to(state[i], { flare: 1, duration: 0.06, ease: 'none' }, t + 0.1)
+      .to(state[i], { flare: 0, duration: 1, ease: 'power2.out' }, t + 0.16)
+      .to(state[i], { on: 1, duration: 0.9, ease: 'power2.out' }, t + 0.02);
+  });
+  const lit = 0.35 + LAMPS.length * 0.17;
+  tl.to(flood, { v: 1, duration: 1.4, ease: 'power2.inOut' }, lit)
+    .from(words, { yPercent: 112, duration: 1.25, ease: EASE, stagger: 0.09 }, lit + 0.15)
+    .from('.nav > *', { y: -14, opacity: 0, duration: 0.8, ease: EASE, stagger: 0.06 }, lit + 0.45)
+    .from('.hero__foot > *', { y: 26, opacity: 0, duration: 1, ease: EASE, stagger: 0.1 }, lit + 0.6);
+  veil.introTimeline = tl;
+
+  root.style.overflow = 'hidden';
+  if (lenis) lenis.stop();
+  fit();
+  draw();
+  events.forEach((name) => addEventListener(name, hurry, { passive: true }));
+  addEventListener('resize', onResize);
+  cleanups.push(() => { tl.kill(); finish(); });
+
+  let started = false;
+  const go = () => { if (started) return; started = true; fit(); draw(); tl.play(); };
+  if (img.complete && img.naturalWidth) go();
+  else { img.addEventListener('load', go, { once: true }); setTimeout(go, 1500); }
+}
+
 /* Wrap each word of a heading in a mask, so it can rise into place. */
 function splitWords(el) {
   if (!el.dataset.split) {
@@ -117,11 +237,15 @@ function motion() {
     const hero = document.querySelector('.hero');
     if (hero) {
       const words = splitWords(hero.querySelector('h1'));
-      gsap.timeline({ defaults: { ease: EASE } })
-        .fromTo(hero.querySelector('img'), { scale: 1.16 }, { scale: 1, duration: 2.2, ease: 'power3.out' }, 0)
-        .from(words, { yPercent: 112, duration: 1.3, stagger: 0.09 }, 0.25)
-        .from('.hero__foot > *', { y: 26, opacity: 0, duration: 1, stagger: 0.1 }, 0.75)
-        .from('.nav > *', { y: -14, opacity: 0, duration: 0.8, stagger: 0.06 }, 0.5);
+      const picture = hero.querySelector('img');
+      if (document.documentElement.classList.contains('intro')) lightsOn(hero, picture, words);
+      else {
+        gsap.timeline({ defaults: { ease: EASE } })
+          .fromTo(picture, { scale: 1.16 }, { scale: 1, duration: 2.2, ease: 'power3.out' }, 0)
+          .from(words, { yPercent: 112, duration: 1.3, stagger: 0.09 }, 0.25)
+          .from('.hero__foot > *', { y: 26, opacity: 0, duration: 1, stagger: 0.1 }, 0.75)
+          .from('.nav > *', { y: -14, opacity: 0, duration: 0.8, stagger: 0.06 }, 0.5);
+      }
       gsap.to(hero.querySelector('img'), { yPercent: 16, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
       gsap.to(hero.querySelector('.hero__row'), { yPercent: -12, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
     }
