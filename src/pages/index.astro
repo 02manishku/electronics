@@ -47,8 +47,7 @@ const prices = [
       <h2 class="giant">Deep COB</h2>
       <div class="series__copy">
         <p>A recessed downlight with the light source set far back inside the reflector, so the room gets the light and the ceiling stays free of glare.</p>
-        <p>The body is die-cast aluminium, which carries heat away from the chip. Spring clips hold it in a 3 inch cutout, and the reflector comes in rose gold, gun black or white.</p>
-        <p>Most Deep COB lights carry a 2 year guarantee.</p>
+        <p>Spring clips hold it in a 3 inch cutout, and the reflector comes in rose gold, gun black or white.</p>
       </div>
       <ul class="rows">
         {series.map((p, i) => (
@@ -73,6 +72,16 @@ const prices = [
     <figure class="stage" data-stage>
       <img src={stage[0].src} alt={series[0].alt} width="1200" height="1200">
     </figure>
+  </section>
+
+  <section class="film" aria-labelledby="film-h">
+    <video muted loop playsinline preload="none" poster="/media/downlight-poster.jpg" aria-hidden="true" data-film data-small="/media/downlight-720.mp4" data-large="/media/downlight-1280.mp4"></video>
+    <h2 class="giant" id="film-h">Inside a<br>Deep COB.</h2>
+    <ul class="film__facts">
+      <li><span class="label">Body</span><p>Die-cast aluminium with a finned heat sink that carries heat away from the chip.</p></li>
+      <li><span class="label">Optic</span><p>The chip sits deep inside the reflector, so the light reaches the room without glare.</p></li>
+      <li><span class="label">Guarantee</span><p>Most Deep COB lights carry a 2 year guarantee.</p></li>
+    </ul>
   </section>
 
   <section class="collections" id="collections">
@@ -123,9 +132,7 @@ const prices = [
   </section>
 
   <section class="visit" id="visit">
-    <video muted loop playsinline preload="none" poster="/media/ceiling-poster.jpg" aria-hidden="true" data-film>
-      <source src="/media/ceiling.mp4" type="video/mp4">
-    </video>
+    <video muted loop playsinline preload="none" poster="/media/ceiling-poster.jpg" aria-hidden="true" data-film data-small="/media/ceiling-720.mp4" data-large="/media/ceiling.mp4"></video>
     <h2 class="giant">Visit the<br>showroom.</h2>
     <div class="visit__grid">
       <div><span class="label">Address</span><p>{shop.street}<br>{shop.city} {shop.pin}</p></div>

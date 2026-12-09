@@ -310,7 +310,7 @@ function motion() {
     });
 
     /* text and rows fade up in small groups */
-    const rise = '.series__copy p, .row, .series .btn, .chips, .price, .prices .note, .visit__grid > div, .visit__actions > *, .band__text p, .band__text .btn, .page__intro, .crumbs, .spec-table div, .pdp__price, .pdp__actions > *, .pdp__note, .range__lead';
+    const rise = '.series__copy p, .row, .series .btn, .chips, .price, .prices .note, .visit__grid > div, .visit__actions > *, .band__text p, .band__text .btn, .page__intro, .crumbs, .spec-table div, .pdp__price, .pdp__actions > *, .pdp__note, .range__lead, .film__facts > li';
     gsap.set(rise, { opacity: 0, y: 26 });
     ScrollTrigger.batch(rise, {
       start: 'top 92%',
@@ -335,7 +335,7 @@ function motion() {
     });
 
     /* photographs drift a little slower than the page */
-    if (!touch) document.querySelectorAll('.band > img, .visit > video').forEach((el) => {
+    if (!touch) document.querySelectorAll('.band > img, .visit > video, .film > video').forEach((el) => {
       gsap.fromTo(el, { yPercent: -9, scale: 1.2 }, { yPercent: 9, scale: 1.2, ease: 'none', scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
     });
 
@@ -542,15 +542,23 @@ function cart() {
   render();
 }
 
-/* The film plays only while it is on screen, and not at all on a data-saving connection. */
+/* Films play only while they are on screen, in the size the screen needs, and not at all on a
+   data-saving connection (the poster stands in). */
 function film() {
-  const video = document.querySelector('[data-film]');
-  if (!video || reduced || (navigator.connection && navigator.connection.saveData)) return;
-  const io = new IntersectionObserver(([entry]) => {
-    if (entry.isIntersecting) { const p = video.play(); if (p && p.catch) p.catch(() => {}); }
-    else video.pause();
-  }, { rootMargin: '200px 0px' });
-  io.observe(video);
+  const videos = [...document.querySelectorAll('[data-film]')];
+  if (!videos.length || reduced || (navigator.connection && navigator.connection.saveData)) return;
+  const small = matchMedia('(max-width: 900px)').matches;
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      const video = entry.target;
+      if (entry.isIntersecting) {
+        if (!video.getAttribute('src')) video.src = (small && video.dataset.small) || video.dataset.large;
+        const p = video.play();
+        if (p && p.catch) p.catch(() => {});
+      } else video.pause();
+    });
+  }, { rootMargin: '300px 0px' });
+  videos.forEach((v) => io.observe(v));
   cleanups.push(() => io.disconnect());
 }
 
