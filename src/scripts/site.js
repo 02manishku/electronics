@@ -1,6 +1,8 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
+import { mountTear } from './tear.js';
+import { mountGrain, fitWord } from './grain.js';
 
 gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
@@ -13,123 +15,15 @@ let ctx = null;
 let tick = null;
 const cleanups = [];
 
-/* First visit: the room is dark and its lights come on one by one, far to near, until the whole
-   photograph is lit. A canvas of darkness lies over the hero picture; each lamp punches a soft hole
-   in it at its own place in the photograph, then the darkness clears. A tap, a key or a scroll
-   hurries it along. */
-const LAMPS = [
-  // x, y: the lamp in the photograph (0 to 1); r: its size; px, py: where its pool of light falls, in r
-  { x: 0.418, y: 0.460, r: 0.050, px: 1.55, py: 1.5 },
-  { x: 0.478, y: 0.407, r: 0.060, px: 1.55, py: 1.7 },
-  { x: 0.545, y: 0.343, r: 0.075, px: 1.45, py: 1.6 },
-  { x: 0.621, y: 0.268, r: 0.090, px: 1.55, py: 1.3 },
-  { x: 0.722, y: 0.177, r: 0.110, px: 1.2, py: 1.3 },
-  { x: 0.850, y: 0.063, r: 0.130, px: 0.6, py: 1.4 },
-  { x: 0.864, y: 0.480, r: 0.085, px: 0, py: 1.1 },
-  { x: 0.930, y: 0.470, r: 0.085, px: 0, py: 1.1 },
-];
-
-function lightsOn(hero, img, words) {
-  const root = document.documentElement;
-
-  const veil = document.createElement('canvas');
-  veil.className = 'hero__veil';
-  veil.setAttribute('aria-hidden', 'true');
-  img.after(veil);
-  const g = veil.getContext('2d');
-  const state = LAMPS.map(() => ({ on: 0, flare: 0 }));
-  const flood = { v: 0 };
-  let cw = 1, ch = 1, dw = 1, dh = 1, ox = 0, oy = 0;
-
-  const fit = () => {
-    const box = hero.getBoundingClientRect();
-    cw = veil.width = Math.max(2, Math.round(box.width / 2));
-    ch = veil.height = Math.max(2, Math.round(box.height / 2));
-    const iw = img.naturalWidth || 1672;
-    const ih = img.naturalHeight || 941;
-    const scale = Math.max(cw / iw, ch / ih);   // the photograph is object-fit: cover at 60% 40%
-    dw = iw * scale; dh = ih * scale;
-    ox = (cw - dw) * 0.6; oy = (ch - dh) * 0.4;
-  };
-
-  const spot = (x, y, radius, inner, mid) => {
-    if (radius <= 0.5) return;
-    const grad = g.createRadialGradient(x, y, 0, x, y, radius);
-    grad.addColorStop(0, inner);
-    grad.addColorStop(0.5, mid);
-    grad.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = grad;
-    g.beginPath();
-    g.arc(x, y, radius, 0, Math.PI * 2);
-    g.fill();
-  };
-
-  const draw = () => {
-    g.globalCompositeOperation = 'source-over';
-    g.fillStyle = '#070707';
-    g.fillRect(0, 0, cw, ch);
-    g.globalCompositeOperation = 'destination-out';
-    LAMPS.forEach((lamp, i) => {
-      const on = state[i].on;
-      if (on <= 0) return;
-      const x = ox + lamp.x * dw;
-      const y = oy + lamp.y * dh;
-      const r = lamp.r * dw;
-      spot(x, y, r * 1.15 * on, 'rgba(0,0,0,1)', 'rgba(0,0,0,.75)');
-      spot(x + lamp.px * r, y + lamp.py * r, r * 2.6 * on, `rgba(0,0,0,${0.95 * on})`, `rgba(0,0,0,${0.5 * on})`);
-    });
-    if (flood.v > 0) spot(ox + 0.72 * dw, oy + 0.34 * dh, flood.v * Math.hypot(cw, ch) * 1.7, 'rgba(0,0,0,1)', 'rgba(0,0,0,.9)');
-    g.globalCompositeOperation = 'lighter';
-    LAMPS.forEach((lamp, i) => {
-      const f = state[i].flare;
-      if (f <= 0) return;
-      spot(ox + lamp.x * dw, oy + lamp.y * dh, lamp.r * dw * 1.5, `rgba(255,198,140,${0.6 * f})`, `rgba(255,170,100,${0.18 * f})`);
-    });
-  };
-
-  const hurry = () => tl.timeScale(6);
-  const events = ['pointerdown', 'keydown', 'wheel', 'touchmove'];
-  const onResize = () => { fit(); draw(); };
-  let finished = false;
-  const finish = () => {
-    if (finished) return;
-    finished = true;
-    veil.remove();
-    root.classList.remove('intro');
-    root.style.overflow = '';
-    if (lenis) lenis.start();
-    events.forEach((name) => removeEventListener(name, hurry));
-    removeEventListener('resize', onResize);
-  };
-
-  const tl = gsap.timeline({ paused: true, onUpdate: draw, onComplete: finish });
-  LAMPS.forEach((lamp, i) => {
-    const t = 0.35 + i * 0.17;
-    tl.to(state[i], { flare: 1, duration: 0.05, ease: 'none' }, t)
-      .to(state[i], { flare: 0.2, duration: 0.05, ease: 'none' }, t + 0.05)
-      .to(state[i], { flare: 1, duration: 0.06, ease: 'none' }, t + 0.1)
-      .to(state[i], { flare: 0, duration: 1, ease: 'power2.out' }, t + 0.16)
-      .to(state[i], { on: 1, duration: 0.9, ease: 'power2.out' }, t + 0.02);
-  });
-  const lit = 0.35 + LAMPS.length * 0.17;
-  tl.to(flood, { v: 1, duration: 1.4, ease: 'power2.inOut' }, lit)
-    .from(words, { yPercent: 112, duration: 1.25, ease: EASE, stagger: 0.09 }, lit + 0.15)
-    .from('.nav > *', { y: -14, opacity: 0, duration: 0.8, ease: EASE, stagger: 0.06 }, lit + 0.45)
-    .from('.hero__foot > *', { y: 26, opacity: 0, duration: 1, ease: EASE, stagger: 0.1 }, lit + 0.6);
-  veil.introTimeline = tl;
-
-  root.style.overflow = 'hidden';
-  if (lenis) lenis.stop();
-  fit();
-  draw();
-  events.forEach((name) => addEventListener(name, hurry, { passive: true }));
-  addEventListener('resize', onResize);
-  cleanups.push(() => { tl.kill(); finish(); });
-
-  let started = false;
-  const go = () => { if (started) return; started = true; fit(); draw(); tl.play(); };
-  if (img.complete && img.naturalWidth) go();
-  else { img.addEventListener('load', go, { once: true }); setTimeout(go, 1500); }
+/* The home page hero: the name in a drifting field of grain (grain.js). Kept here so the logo
+   can scatter and gather the name again. */
+let grain = null;
+function heroGrain() {
+  const hero = document.querySelector('.hero');
+  if (!hero) return;
+  fitWord(hero);
+  grain = mountGrain(hero, { reduced });
+  cleanups.push(() => { grain.stop(); grain = null; });
 }
 
 /* Wrap each word of a heading in a mask, so it can rise into place. */
@@ -172,22 +66,134 @@ function nav() {
   cleanups.push(() => { removeEventListener('scroll', set); removeEventListener('resize', set); });
   set();
 
-  // on the home page the logo goes back to the top and switches the lights on again
+  // on the home page the logo goes back to the top and the name gathers out of the grain again
   const logo = document.querySelector('.nav__logo');
-  const hero = document.querySelector('.hero');
-  if (logo && hero && !reduced) {
+  if (logo && grain && !reduced) {
     logo.addEventListener('click', (e) => {
       e.preventDefault();
-      if (document.querySelector('.hero__veil')) return;
       if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
       scrollTo(0, 0);
-      const words = hero.querySelectorAll('h1 .w > span');
-      gsap.killTweensOf([words, '.hero__foot > *', '.nav > *']);
-      gsap.set(words, { yPercent: 0 });
-      gsap.set('.hero__foot > *, .nav > *', { y: 0, opacity: 1 });
-      lightsOn(hero, hero.querySelector('img'), words);
+      grain.replay();
     });
   }
+}
+
+/* The room photograph further down the home page: it waits dark, and when it scrolls into view its
+   lights come on one by one, far to near, until the whole photograph is lit; then the headline
+   rises word by word. A canvas of darkness lies over the picture; each lamp punches a soft hole in
+   it at its own place in the photograph, then the darkness clears. */
+const LAMPS = [
+  // x, y: the lamp in the photograph (0 to 1); r: its size; px, py: where its pool of light falls, in r
+  { x: 0.418, y: 0.460, r: 0.050, px: 1.55, py: 1.5 },
+  { x: 0.478, y: 0.407, r: 0.060, px: 1.55, py: 1.7 },
+  { x: 0.545, y: 0.343, r: 0.075, px: 1.45, py: 1.6 },
+  { x: 0.621, y: 0.268, r: 0.090, px: 1.55, py: 1.3 },
+  { x: 0.722, y: 0.177, r: 0.110, px: 1.2, py: 1.3 },
+  { x: 0.850, y: 0.063, r: 0.130, px: 0.6, py: 1.4 },
+  { x: 0.864, y: 0.480, r: 0.085, px: 0, py: 1.1 },
+  { x: 0.930, y: 0.470, r: 0.085, px: 0, py: 1.1 },
+];
+
+function roomLights(room) {
+  const img = room.querySelector('img');
+  const words = splitWords(room.querySelector('h2'));
+  const foot = room.querySelectorAll('.room__foot > *');
+  const drift = (els) => gsap.fromTo(els, { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: room, start: 'top bottom', end: 'bottom top', scrub: true } });
+
+  if (reduced) { drift(img); return; }
+
+  const veil = document.createElement('canvas');
+  veil.className = 'room__veil';
+  veil.setAttribute('aria-hidden', 'true');
+  img.after(veil);
+  drift([img, veil]);
+  const g = veil.getContext('2d');
+  const state = LAMPS.map(() => ({ on: 0, flare: 0 }));
+  const flood = { v: 0 };
+  let cw = 1, ch = 1, dw = 1, dh = 1, ox = 0, oy = 0;
+
+  const fit = () => {
+    cw = veil.width = Math.max(2, Math.round(veil.offsetWidth / 2));
+    ch = veil.height = Math.max(2, Math.round(veil.offsetHeight / 2));
+    const iw = img.naturalWidth || 1672;
+    const ih = img.naturalHeight || 941;
+    const scale = Math.max(cw / iw, ch / ih);   // the photograph is object-fit: cover at 60% 40%
+    dw = iw * scale; dh = ih * scale;
+    ox = (cw - dw) * 0.6; oy = (ch - dh) * 0.4;
+  };
+  const spot = (x, y, radius, inner, mid) => {
+    if (radius <= 0.5) return;
+    const grad = g.createRadialGradient(x, y, 0, x, y, radius);
+    grad.addColorStop(0, inner);
+    grad.addColorStop(0.5, mid);
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = grad;
+    g.beginPath();
+    g.arc(x, y, radius, 0, Math.PI * 2);
+    g.fill();
+  };
+  const draw = () => {
+    g.globalCompositeOperation = 'source-over';
+    g.fillStyle = '#070707';
+    g.fillRect(0, 0, cw, ch);
+    g.globalCompositeOperation = 'destination-out';
+    LAMPS.forEach((lamp, i) => {
+      const on = state[i].on;
+      if (on <= 0) return;
+      const x = ox + lamp.x * dw, y = oy + lamp.y * dh, r = lamp.r * dw;
+      spot(x, y, r * 1.15 * on, 'rgba(0,0,0,1)', 'rgba(0,0,0,.75)');
+      spot(x + lamp.px * r, y + lamp.py * r, r * 2.6 * on, `rgba(0,0,0,${0.95 * on})`, `rgba(0,0,0,${0.5 * on})`);
+    });
+    if (flood.v > 0) spot(ox + 0.72 * dw, oy + 0.34 * dh, flood.v * Math.hypot(cw, ch) * 1.7, 'rgba(0,0,0,1)', 'rgba(0,0,0,.9)');
+    g.globalCompositeOperation = 'lighter';
+    LAMPS.forEach((lamp, i) => {
+      const f = state[i].flare;
+      if (f <= 0) return;
+      spot(ox + lamp.x * dw, oy + lamp.y * dh, lamp.r * dw * 1.5, `rgba(255,198,140,${0.6 * f})`, `rgba(255,170,100,${0.18 * f})`);
+    });
+  };
+
+  const onResize = () => { fit(); draw(); };
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    veil.remove();
+    removeEventListener('resize', onResize);
+  };
+
+  const tl = gsap.timeline({ paused: true, onUpdate: draw, onComplete: finish });
+  LAMPS.forEach((lamp, i) => {
+    const t = 0.25 + i * 0.17;
+    tl.to(state[i], { flare: 1, duration: 0.05, ease: 'none' }, t)
+      .to(state[i], { flare: 0.2, duration: 0.05, ease: 'none' }, t + 0.05)
+      .to(state[i], { flare: 1, duration: 0.06, ease: 'none' }, t + 0.1)
+      .to(state[i], { flare: 0, duration: 1, ease: 'power2.out' }, t + 0.16)
+      .to(state[i], { on: 1, duration: 0.9, ease: 'power2.out' }, t + 0.02);
+  });
+  const lit = 0.25 + LAMPS.length * 0.17;
+  tl.to(flood, { v: 1, duration: 1.4, ease: 'power2.inOut' }, lit)
+    .to(words, { yPercent: 0, duration: 1.25, ease: EASE, stagger: 0.09 }, lit + 0.15)
+    .to(foot, { y: 0, opacity: 1, duration: 1, ease: EASE, stagger: 0.1 }, lit + 0.6);
+  /* the headline and text wait hidden while the room is dark */
+  gsap.set(words, { yPercent: 112 });
+  gsap.set(foot, { y: 26, opacity: 0 });
+
+  fit();
+  draw();
+  if (!img.complete) img.addEventListener('load', onResize, { once: true });
+  addEventListener('resize', onResize);
+  /* the lights come on only once the room fills the screen: its top near the top of the window.
+     Measured live on every scroll, so pictures loading above can never set it off early */
+  const check = () => {
+    const r = room.getBoundingClientRect();
+    if (r.top > innerHeight * 0.2 || r.bottom < innerHeight * 0.6) return;
+    removeEventListener('scroll', check);
+    fit(); draw(); tl.play();
+  };
+  addEventListener('scroll', check, { passive: true });
+  check();
+  cleanups.push(() => { removeEventListener('scroll', check); tl.kill(); finish(); });
 }
 
 /* The big tile in a series shows the product whose row sits at the middle of the screen as the
@@ -281,21 +287,14 @@ function motion() {
   gsap.ticker.lagSmoothing(0);
 
   ctx = gsap.context(() => {
-    /* first screen: the photograph settles, the headline rises word by word */
+    /* first screen: the name gathers in the grain shader; the small type rises after it */
     const hero = document.querySelector('.hero');
     if (hero) {
-      const words = splitWords(hero.querySelector('h1'));
-      const picture = hero.querySelector('img');
-      if (document.documentElement.classList.contains('intro')) lightsOn(hero, picture, words);
-      else {
-        gsap.timeline({ defaults: { ease: EASE } })
-          .fromTo(picture, { scale: 1.16 }, { scale: 1, duration: 2.2, ease: 'power3.out' }, 0)
-          .from(words, { yPercent: 112, duration: 1.3, stagger: 0.09 }, 0.25)
-          .from('.hero__foot > *', { y: 26, opacity: 0, duration: 1, stagger: 0.1 }, 0.75)
-          .from('.nav > *', { y: -14, opacity: 0, duration: 0.8, stagger: 0.06 }, 0.5);
-      }
-      gsap.to(hero.querySelector('img'), { yPercent: 16, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
-      gsap.to(hero.querySelector('.hero__row'), { yPercent: -12, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
+      gsap.timeline({ defaults: { ease: EASE } })
+        .from('.hero__top > *', { y: 18, opacity: 0, duration: 1, stagger: 0.07 }, 0.9)
+        .from('.hero__base > *', { y: 12, opacity: 0, duration: 0.9, stagger: 0.07 }, 1.2)
+        .from('.nav > *', { y: -14, opacity: 0, duration: 0.8, stagger: 0.06 }, 0.6);
+      gsap.to(hero.querySelectorAll('.hero__top, .hero__base'), { opacity: 0, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: '60% top', scrub: true } });
     }
 
     /* inner pages: the title rises on load */
@@ -305,7 +304,7 @@ function motion() {
 
     /* headings further down rise as they come on screen */
     document.querySelectorAll('main .giant, main .mid').forEach((el) => {
-      if (el.closest('.hero') || el.matches('.page > .giant, .pdp .giant')) return;
+      if (el.closest('.hero, .room') || el.matches('.page > .giant, .pdp .giant')) return;
       gsap.from(splitWords(el), { yPercent: 112, duration: 1.15, ease: EASE, stagger: 0.06, scrollTrigger: { trigger: el, start: 'top 90%' } });
     });
 
@@ -339,6 +338,10 @@ function motion() {
       gsap.fromTo(el, { yPercent: -9, scale: 1.2 }, { yPercent: 9, scale: 1.2, ease: 'none', scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
     });
 
+    /* the old hero, further down: its picture drifts slower than the page, the text rises in */
+    const room = document.querySelector('.room');
+    if (room) roomLights(room);
+
     /* the list of everything sold slides sideways with the scroll */
     document.querySelectorAll('.range__line').forEach((line, i) => {
       gsap.fromTo(line, { xPercent: i % 2 ? -22 : 0 }, { xPercent: i % 2 ? 0 : -22, ease: 'none', scrollTrigger: { trigger: line.parentElement, start: 'top bottom', end: 'bottom top', scrub: 0.6 } });
@@ -347,7 +350,8 @@ function motion() {
     /* the footer comes up from under the page: its lines rise, the name arrives letter by letter */
     const word = document.querySelector('[data-letters]');
     if (word) {
-      if (!word.dataset.split) {
+      const beads = word.classList.contains('is-tear');
+      if (!beads && !word.dataset.split) {
         const text = word.textContent;
         word.textContent = '';
         [...text].forEach((ch) => {
@@ -361,12 +365,13 @@ function motion() {
         });
         word.dataset.split = '1';
       }
-      gsap.timeline({ scrollTrigger: { trigger: 'main', start: 'bottom 80%' }, defaults: { ease: EASE } })
+      const tl = gsap.timeline({ scrollTrigger: { trigger: 'main', start: 'bottom 80%' }, defaults: { ease: EASE } })
         .from('.footer__say', { y: 40, opacity: 0, duration: 1.1 }, 0)
         .from('.footer__cta > *', { y: 26, opacity: 0, duration: 0.9, stagger: 0.08 }, 0.1)
-        .from('.footer__cols > div', { y: 26, opacity: 0, duration: 0.9, stagger: 0.07 }, 0.2)
-        .from('.footer__word .c > span', { yPercent: 118, duration: 1.3, stagger: 0.035 }, 0.25)
-        .from('.footer__legal', { opacity: 0, duration: 0.8 }, 0.8);
+        .from('.footer__cols > div', { y: 26, opacity: 0, duration: 0.9, stagger: 0.07 }, 0.2);
+      /* with WebGL the name gathers out of the grain by itself */
+      if (!beads) tl.from('.footer__word .c > span', { yPercent: 118, duration: 1.3, stagger: 0.035 }, 0.25);
+      tl.from('.footer__legal', { opacity: 0, duration: 0.8 }, 0.8);
     }
   });
 
@@ -615,7 +620,17 @@ function dock() {
   set();
 }
 
+/* The footer name, torn by the cursor like the hero's (see tear.js). Mounted before motion() so
+   the letter reveal knows to stand aside. */
+function footerTear() {
+  const word = document.querySelector('.footer__word');
+  if (!word) return;
+  cleanups.push(mountTear(word, { reduced }));
+}
+
 function start() {
+  heroGrain();
+  footerTear();
   nav();
   stageSwap();
   chips();
@@ -638,6 +653,5 @@ document.addEventListener('astro:before-swap', stop);
 document.addEventListener('astro:after-swap', () => {
   const root = document.documentElement;
   root.classList.add('js');
-  if (document.querySelector('.hero') && !reduced) root.classList.add('intro');
 });
 document.addEventListener('astro:page-load', start);

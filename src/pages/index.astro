@@ -32,14 +32,16 @@ const prices = [
   description="LED lights, fans, switches and wires at wholesale prices from a showroom in Budh Vihar, Delhi. Trading since 1999, with delivery across India."
 >
   <section class="hero">
-    <Image src={room} alt="" widths={[1000, 1280, 1672]} sizes="(max-width: 700px) 260vw, 100vw" loading="eager" fetchpriority="high" quality={78} />
-    <div class="hero__row">
-    <h1>Wholesale<br>lighting.</h1>
-    <div class="hero__foot">
-      <p>Garg Electricals has sold LED lights, fans and switches from one showroom in Budh Vihar, Delhi since 1999. Wholesale prices on every order, and delivery across India.</p>
-      <a class="btn btn--on-dark label" href="/lighting/">See the products</a>
+    <div class="hero__top">
+      <p class="hero__tag">Wholesale lighting<br>since 1999</p>
+      <div class="hero__about">
+        <p>LED lights, fans and switches<br>at wholesale prices.</p>
+        <p>One showroom in Budh Vihar, Delhi.<br>Delivery across India.</p>
+      </div>
+      <a class="hero__go" href="/lighting/">See the products</a>
     </div>
-    </div>
+    <h1 class="hero__word"><span>Garg</span> <span>Electricals</span></h1>
+    <div class="hero__base"><span>(Scroll)</span><span>/01</span></div>
   </section>
 
   <section class="series" id="deep">
@@ -92,6 +94,17 @@ const prices = [
     </div>
     <div class="tiles">
       {products.map((p) => <Tile p={p} />)}
+    </div>
+  </section>
+
+  <section class="room">
+    <Image src={room} alt="" widths={[1000, 1280, 1672]} sizes="(max-width: 700px) 260vw, 100vw" loading="lazy" quality={78} />
+    <div class="room__row">
+      <h2 class="giant">Wholesale<br>lighting.</h2>
+      <div class="room__foot">
+        <p>Garg Electricals has sold LED lights, fans and switches from one showroom in Budh Vihar, Delhi since 1999. Wholesale prices on every order, and delivery across India.</p>
+        <a class="btn btn--on-dark label" href="/lighting/">See the products</a>
+      </div>
     </div>
   </section>
 

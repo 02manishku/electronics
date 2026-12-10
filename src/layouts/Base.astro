@@ -50,14 +50,9 @@ const ld = [business, ...(jsonld ? [jsonld].flat() : [])];
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="format-detection" content="telephone=no">
 <ClientRouter />
-<script is:inline define:vars={{ over }}>
+<script is:inline>
   var root = document.documentElement;
   root.classList.add('js');
-  // every time the home page is opened or reloaded, the lights come on
-  // (moving between pages inside the site does not replay it)
-  try {
-    if (over && !matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('intro');
-  } catch (e) {}
   setTimeout(function () { root.classList.add('is-in'); }, 3000);
 </script>
 {ld.map((item) => <script type="application/ld+json" set:html={JSON.stringify(item)} />)}
