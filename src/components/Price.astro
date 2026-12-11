@@ -1,0 +1,29 @@
+---
+/* The price, the way the shop wants it shown: its own price large, the maker's MRP struck through
+   beside it and the saving as a percentage. With only an MRP it shows the MRP and asks for the
+   shop's price; with neither, "Price on request". Nothing is shown that the data does not hold. */
+import { rupees, discount, type Product } from '../data/products';
+interface Props { p: Pick<Product, 'price' | 'mrp'>; size?: 'tile' | 'page' | 'row' }
+const { p, size = 'tile' } = Astro.props;
+const off = discount(p);
+---
+<div class:list={['price-tag', `price-tag--${size}`]}>
+  {p.price ? (
+    <>
+      <b class="price-tag__now">{rupees(p.price)}</b>
+      {off > 0 && (
+        <>
+          <s class="price-tag__mrp" aria-label={`MRP ${rupees(p.mrp)}`}>MRP {rupees(p.mrp)}</s>
+          <span class="price-tag__off">{off}% off</span>
+        </>
+      )}
+    </>
+  ) : p.mrp ? (
+    <>
+      <span class="price-tag__mrp price-tag__mrp--plain">MRP {rupees(p.mrp)}</span>
+      <span class="price-tag__ask">Ask for our price</span>
+    </>
+  ) : (
+    <span class="price-tag__ask">Price on request</span>
+  )}
+</div>

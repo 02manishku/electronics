@@ -430,6 +430,9 @@ function cart() {
     } catch (e) {}
   };
 
+  /* Each product's page address goes on its own line under it. WhatsApp turns the first address into
+     a preview card with the product's picture and name, so the shop sees what was asked for; the
+     others stay as tappable links to each product's picture. */
   const message = () => {
     const lines = ['Hello Garg Electricals, I would like to order:'];
     let sum = 0;
@@ -439,6 +442,7 @@ function cart() {
       n += 1;
       if (it.price) sum += it.price * qty;
       lines.push(`${n}. ${it.name} x ${qty}${it.price ? ` (${inr(it.price)} each)` : ' (price on request)'}`);
+      if (it.url) lines.push(it.url);
     });
     if (sum) lines.push('', `Indicative total: ${inr(sum)}`);
     if (nameInput.value.trim()) lines.push('', `Name: ${nameInput.value.trim()}`);
@@ -515,7 +519,7 @@ function cart() {
     const many = t.closest('[data-add-many]');
     if (many) {
       const buy = many.closest('[data-buy]');
-      const qty = Number(buy.querySelector('[data-qty]').textContent) || 1;
+      const qty = Number(buy.querySelector('[data-qty]')?.textContent) || 1;
       order.set(buy.dataset.buy, (order.get(buy.dataset.buy) || 0) + qty);
       render(); set(true); return;
     }
@@ -543,6 +547,100 @@ function cart() {
     root.classList.remove('cart-open');
   });
   render();
+}
+
+/* Colour swatches: a tap swaps the picture beside them at once, and points the order button, the
+   WhatsApp question and the page address at the chosen colour. Without script each swatch is a
+   plain link to that colour's own page. */
+function swatches() {
+  document.querySelectorAll('[data-swatches]').forEach((group) => {
+    const scope = group.closest('[data-colour-scope]') || document;
+    const stage = scope.querySelector('[data-colour-stage] img, [data-pdp-stage] img');
+    const label = group.querySelector('[data-swatch-name]');
+    const onPage = !!document.querySelector('[data-pdp-stage]') && scope === document;
+    group.querySelectorAll('[data-swatch]').forEach((sw) => {
+      const pre = new Image();   // every finish ready, so a tap never waits on the network
+      pre.src = sw.dataset.swatchSrc;
+      sw.addEventListener('click', (e) => {
+        e.preventDefault();
+        group.querySelectorAll('[data-swatch]').forEach((o) => {
+          o.classList.toggle('is-on', o === sw);
+          o.toggleAttribute('aria-current', o === sw);
+        });
+        if (label) label.textContent = sw.dataset.swatchLabel;
+        if (stage) {
+          stage.removeAttribute('srcset');
+          stage.src = sw.dataset.swatchSrc;
+          stage.alt = sw.dataset.swatchAlt;
+          if (!reduced) gsap.fromTo(stage, { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.6, ease: EASE, overwrite: true });
+        }
+        scope.querySelectorAll('[data-buy]').forEach((b) => { b.dataset.buy = sw.dataset.swatchKey; });
+        const link = scope.querySelector('[data-swatch-link]');
+        if (link) link.href = sw.getAttribute('href');
+        const ask = scope.querySelector('[data-ask]');
+        if (ask) {
+          const item = `${group.dataset.name}, ${sw.dataset.swatchLabel.toLowerCase()}`;
+          ask.href = `https://wa.me/${ASK_PHONE}?text=${encodeURIComponent(`Hello Garg Electricals, please share price and availability for ${item}.\n${sw.dataset.swatchUrl}`)}`;
+        }
+        if (onPage) history.replaceState(history.state, '', sw.getAttribute('href'));
+      });
+    });
+  });
+}
+const ASK_PHONE = '917065540544';
+
+/* Google reviews: a fan of cards. The one in front is the current review; the rest lean away on
+   either side. Arrows, a swipe or the arrow keys move along; the fan wraps round at the ends. */
+function reviews() {
+  const box = document.querySelector('[data-reviews]');
+  if (!box) return;
+  const stage = box.querySelector('[data-reviews-stage]');
+  const cards = [...box.querySelectorAll('[data-review]')];
+  const n = cards.length;
+  if (!n) return;
+  let at = 0;
+  const place = () => {
+    const narrow = innerWidth < 700;
+    cards.forEach((card, i) => {
+      let d = i - at;
+      if (d > n / 2) d -= n;
+      if (d < -n / 2) d += n;
+      const a = Math.abs(d);
+      const shown = a <= (narrow ? 1 : 2);
+      card.style.setProperty('--d', d);
+      card.style.setProperty('--a', a);
+      card.style.zIndex = String(10 - a);
+      card.classList.toggle('is-front', d === 0);
+      card.classList.toggle('is-hidden', !shown);
+      card.setAttribute('aria-hidden', String(d !== 0));
+    });
+  };
+  const go = (step) => { at = (at + step + n) % n; place(); };
+  box.querySelector('[data-reviews-prev]').addEventListener('click', () => go(-1));
+  box.querySelector('[data-reviews-next]').addEventListener('click', () => go(1));
+  stage.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+  });
+  cards.forEach((card, i) => card.addEventListener('click', () => {
+    let d = i - at;
+    if (d > n / 2) d -= n;
+    if (d < -n / 2) d += n;
+    if (d) go(d);
+  }));
+  // a swipe: more than 40px sideways, and more sideways than down
+  let x0 = null, y0 = 0;
+  stage.addEventListener('pointerdown', (e) => { x0 = e.clientX; y0 = e.clientY; });
+  stage.addEventListener('pointerup', (e) => {
+    if (x0 === null) return;
+    const dx = e.clientX - x0, dy = e.clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1);
+  });
+  stage.addEventListener('pointercancel', () => { x0 = null; });
+  addEventListener('resize', place);
+  cleanups.push(() => removeEventListener('resize', place));
+  place();
 }
 
 /* Films are full 1080p in three encodings: AV1 (smallest), HEVC (Safari) and H.264 (everything).
@@ -636,6 +734,8 @@ function start() {
   film();
   dock();
   cart();
+  swatches();
+  reviews();
 }
 
 function stop() {

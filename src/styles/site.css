@@ -437,3 +437,119 @@ html { scrollbar-gutter: stable; }
   :root { --gap: 64px; }
   .series { padding-top: 32px; }
 }
+
+/* ── brand before the item name ── */
+.tile__brand { font-weight: 800; }
+.tile__text h3 .tile__brand, .row h3 .tile__brand { color: var(--ink); }
+.pdp__brand { margin: 6px 0 10px; font-size: 13px; font-weight: 700; letter-spacing: .09em; }
+
+/* ── price: our price, the MRP struck through, the saving ── */
+.price-tag { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.price-tag__now { font-weight: 800; letter-spacing: -.02em; }
+.price-tag__mrp { color: var(--dim); text-decoration-thickness: 1px; font-size: 13px; }
+.price-tag__mrp--plain { color: var(--ink); font-weight: 600; text-decoration: none; }
+.price-tag__off { background: #0a7a3d; color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 3px 7px; }
+.price-tag__ask { font-size: 11px; font-weight: 500; letter-spacing: .07em; text-transform: uppercase; color: var(--dim); }
+.price-tag--tile { margin-top: 8px; min-height: 36px; padding-right: 84px; }
+.price-tag--tile .price-tag__now { font-size: 17px; }
+.price-tag--row { margin: -6px 0 2px; }
+.price-tag--row .price-tag__now { font-size: 18px; }
+.price-tag--page { margin: clamp(30px, 4vw, 56px) 0 18px; gap: 8px 14px; }
+.price-tag--page .price-tag__now { font-size: clamp(2.4rem, 4vw, 4rem); font-weight: 700; letter-spacing: -.04em; line-height: 1; }
+.price-tag--page .price-tag__mrp { font-size: 16px; }
+.price-tag--page .price-tag__off { font-size: 13px; padding: 5px 9px; }
+.price-tag--page .price-tag__mrp--plain { font-size: clamp(1.5rem, 2.4vw, 2.2rem); font-weight: 700; letter-spacing: -.03em; }
+.price-tag--page .price-tag__ask { font-size: 12px; }
+.tile__img { position: relative; }
+.tile__badge { position: absolute; left: 12px; top: 12px; z-index: 1; background: #0a7a3d; color: #fff; padding: 5px 8px; font-weight: 700; }
+.tile__swatches { position: absolute; left: 12px; bottom: 10px; display: flex; gap: 5px; z-index: 1; }
+.tile__swatches i { width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .18); }
+
+/* ── colour swatches ── */
+.swatches { margin-top: clamp(26px, 3vw, 40px); display: grid; gap: 12px; }
+.swatches__row { display: flex; gap: 10px; flex-wrap: wrap; }
+.swatch { width: 44px; height: 44px; border-radius: 50%; background: var(--swatch); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .2); outline: 2px solid transparent; outline-offset: 3px; transition: outline-color .2s, transform .2s; }
+.swatch.is-on { outline-color: var(--ink); }
+@media (hover: hover) and (pointer: fine) { .swatch:hover { transform: scale(1.08); } }
+
+/* ── one fan, four finishes ── */
+.colours { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.42fr); gap: var(--pad); padding: var(--gap) var(--pad); align-items: start; }
+.colours__lead { max-width: 37ch; margin-top: clamp(20px, 2.4vw, 32px); }
+.colours__actions { display: grid; gap: 8px; max-width: 560px; }
+.colours__stage { background: var(--tile); aspect-ratio: 1 / 1; overflow: hidden; margin: 0; position: sticky; top: calc(var(--nav) + 16px); }
+.colours__stage img { width: 100%; height: 100%; object-fit: contain; }
+.colours__thumbs { display: none; }
+
+/* ── Lakzen, our own brand: black and orange like its boxes ── */
+.lakzen { background: #0b0b0b; color: #fff; padding: var(--gap) var(--pad); }
+.lakzen .label { color: #f26a21; }
+.lakzen__head { display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr); gap: var(--pad); align-items: end; }
+.lakzen__head > .label { grid-column: 1 / -1; }
+.lakzen__word { font-size: clamp(4.4rem, 15vw, 17rem); font-weight: 800; letter-spacing: -.06em; line-height: .8; text-transform: uppercase; margin-left: -.04em; }
+.lakzen__intro { display: grid; gap: 14px; padding-bottom: .6em; }
+.lakzen__line { font-size: clamp(1.4rem, 2.2vw, 2.1rem); font-weight: 700; letter-spacing: -.03em; line-height: 1.05; color: #f26a21; }
+.lakzen__facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--pad); margin: clamp(40px, 6vw, 90px) 0 clamp(30px, 4vw, 56px); padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, .22); }
+.lakzen__facts b { display: block; font-size: clamp(2rem, 3.4vw, 3.4rem); font-weight: 800; letter-spacing: -.04em; line-height: 1; margin-bottom: 8px; }
+.lakzen__facts .label { color: rgba(255, 255, 255, .62); }
+.lakzen__tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; color: var(--ink); }
+.lakzen__tiles .tile .label { color: inherit; }
+.lakzen__tiles .price-tag__ask { color: var(--dim); }
+
+/* ── water heaters ── */
+.heaters { padding: var(--gap) var(--pad); }
+.heaters__head { display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr); gap: var(--pad); align-items: end; margin-bottom: clamp(28px, 4vw, 48px); }
+.heaters__head p { max-width: 44ch; }
+
+/* ── Google reviews: a fan of cards ── */
+.reviews { background: #f3f1ec; padding: var(--gap) var(--pad) calc(var(--gap) * .8); overflow: hidden; }
+.reviews__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
+.reviews__head .mid { margin-top: 10px; max-width: 18ch; }
+.reviews__score { display: grid; grid-template-columns: auto auto auto; align-items: center; gap: 14px; }
+.reviews__g svg, .review__g svg { display: block; width: 100%; height: 100%; }
+.reviews__g { width: 46px; height: 46px; }
+.reviews__score > b { font-size: clamp(2.8rem, 4vw, 3.8rem); font-weight: 600; letter-spacing: -.04em; line-height: 1; }
+.reviews__meta { display: grid; gap: 6px; }
+.stars { display: inline-flex; gap: 3px; }
+.stars i { width: 18px; height: 18px; background: #d8d4cc; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+.stars i.on { background: #f5b301; }
+.stars i.part { background: linear-gradient(90deg, #f5b301 var(--part), #d8d4cc var(--part)); }
+.stars--small i { width: 13px; height: 13px; }
+.reviews__stage { position: relative; height: clamp(360px, 34vw, 420px); margin-top: clamp(30px, 4vw, 56px); touch-action: pan-y; user-select: none; -webkit-user-select: none; outline: none; }
+.review { position: absolute; left: 50%; top: 0; width: min(360px, 78vw); height: calc(100% - 30px); margin: 0 0 0 calc(min(360px, 78vw) / -2); background: #fff; border-radius: 18px; border: 1px solid rgba(0, 0, 0, .06); box-shadow: 0 18px 40px rgba(20, 15, 5, .08); padding: 26px 26px 22px; display: flex; flex-direction: column; cursor: pointer;
+  transform: translateX(calc(var(--d) * 72%)) translateY(calc(var(--a) * 22px)) rotate(calc(var(--d) * 7deg)) scale(calc(1 - var(--a) * .04));
+  transition: transform .7s cubic-bezier(.2, .8, .2, 1), opacity .5s; }
+.review.is-front { cursor: default; box-shadow: 0 24px 60px rgba(20, 15, 5, .14); }
+.review.is-hidden { opacity: 0; pointer-events: none; }
+.review:not(.is-front) blockquote, .review:not(.is-front) figcaption { opacity: .75; }
+.review__quote { position: absolute; right: 22px; top: 10px; font-size: 54px; line-height: 1; color: #d6cbb8; font-family: Georgia, serif; }
+.review blockquote { margin: 0; font-size: 15.5px; line-height: 1.5; color: #3a3a3a; display: -webkit-box; -webkit-line-clamp: 8; -webkit-box-orient: vertical; overflow: hidden; padding-right: 18px; }
+.review figcaption { margin-top: auto; display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; align-items: center; column-gap: 12px; row-gap: 2px; }
+.review__avatar { grid-row: 1 / 3; width: 40px; height: 40px; border-radius: 50%; background: #111; color: #fff; display: grid; place-items: center; font-weight: 600; text-transform: uppercase; }
+.review__who { display: grid; gap: 4px; }
+.review__who b { font-weight: 600; text-transform: capitalize; }
+.review__when { grid-column: 2; grid-row: 3; }
+.review__g { grid-column: 3; grid-row: 1 / 3; width: 22px; height: 22px; }
+.reviews__nav { display: flex; justify-content: center; gap: 14px; margin-top: 6px; }
+.reviews__btn { width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .25); display: grid; place-items: center; font-size: 18px; transition: background .2s, color .2s, border-color .2s; }
+@media (hover: hover) and (pointer: fine) { .reviews__btn:hover { background: var(--ink); color: #fff; border-color: var(--ink); } }
+.reviews__btn:active { transform: scale(.94); }
+.reviews__more { display: table; margin: 16px auto 0; padding: 10px 4px; color: var(--dim); }
+@media (hover: hover) and (pointer: fine) { .reviews__more:hover { color: var(--ink); } }
+@media (prefers-reduced-motion: reduce) { .review { transition: none; } }
+
+@media (max-width: 1100px) {
+  .lakzen__tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .price-tag--tile { padding-right: 0; min-height: 0; }
+  .colours { grid-template-columns: 1fr; }
+  .colours__stage { position: relative; top: 0; order: -1; }
+  .colours__text { order: 1; }
+  .lakzen__head, .heaters__head { grid-template-columns: 1fr; gap: 22px; }
+  .lakzen__facts { grid-template-columns: 1fr 1fr; row-gap: 26px; }
+  .lakzen__tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .reviews__score { gap: 10px; }
+  .reviews__g { width: 36px; height: 36px; }
+  .review { transform: translateX(calc(var(--d) * 86%)) translateY(calc(var(--a) * 18px)) rotate(calc(var(--d) * 5deg)) scale(calc(1 - var(--a) * .05)); padding: 22px 20px 18px; }
+  .reviews__stage { height: 380px; }
+}

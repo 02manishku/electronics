@@ -2,20 +2,43 @@
 import { Image, getImage } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Tile from '../../components/Card.astro';
-import { products, rupees, shop, orderLink, type Product } from '../../data/products';
+import Price from '../../components/Price.astro';
+import { products, rupees, shop, orderLink, productUrl, title, type Product, type Colour } from '../../data/products';
 
+/* One page per product, plus one per extra colour (e.g. /products/<slug>-silver/), so a shared link
+   or a WhatsApp enquiry shows the picture of the colour that was chosen. */
 export function getStaticPaths() {
-  return products.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+  return products.flatMap((p) => [
+    { params: { slug: p.slug }, props: { p, colour: p.colours?.[0] } },
+    ...(p.colours ?? []).slice(1).map((c) => ({ params: { slug: `${p.slug}-${c.id}` }, props: { p, colour: c } })),
+  ]);
 }
-interface Props { p: Product }
-const { p } = Astro.props;
+interface Props { p: Product; colour?: Colour }
+const { p, colour } = Astro.props;
+const isDefault = !colour || colour.id === p.colours?.[0]?.id;
+const picture = colour?.image ?? p.image;
+const pictureAlt = colour?.alt ?? p.alt;
+const full = title(p);
+const named = colour ? `${full}, ${colour.name.toLowerCase()}` : full;
+const cartKey = isDefault ? p.slug : `${p.slug}-${colour!.id}`;
+const pageUrl = productUrl(p.slug, isDefault ? undefined : colour!.id);
 
-const og = await getImage({ src: p.image, width: 1200, format: 'jpg', quality: 82 });
+const og = await getImage({ src: picture, width: 1200, height: 1200, fit: 'contain', format: 'jpg', quality: 82 });
+const swatches = p.colours
+  ? await Promise.all(p.colours.map(async (c, i) => ({
+      ...c,
+      key: i === 0 ? p.slug : `${p.slug}-${c.id}`,
+      href: i === 0 ? `/products/${p.slug}/` : `/products/${p.slug}-${c.id}/`,
+      url: productUrl(p.slug, i === 0 ? undefined : c.id),
+      src: (await getImage({ src: c.image, width: 1400, format: 'webp', quality: 84 })).src,
+    })))
+  : [];
 const others = [...products.filter((o) => o.cat === p.cat && o.slug !== p.slug), ...products.filter((o) => o.cat !== p.cat)].slice(0, 4);
 const jsonld = {
   '@context': 'https://schema.org',
   '@type': 'Product',
-  name: p.name,
+  name: named,
+  ...(p.brand && { brand: { '@type': 'Brand', name: p.brand } }),
   description: p.body.join(' '),
   image: new URL(og.src, Astro.site).href,
   category: p.cat,
@@ -25,22 +48,48 @@ const jsonld = {
 };
 ---
 <Base
-  title={`${p.name} | Garg Electricals, Delhi`}
-  description={`${p.short}. ${p.price ? `From ${rupees(p.price)} at` : 'Available at'} the Garg Electricals showroom, Budh Vihar, Delhi.`}
+  title={`${named} | Garg Electricals, Delhi`}
+  description={`${p.short}. ${p.price ? `${rupees(p.price)} at` : 'Available at'} the Garg Electricals showroom, Budh Vihar, Delhi.`}
   image={og.src}
+  canonicalPath={`/products/${p.slug}/`}
   jsonld={jsonld}
 >
   <article class="pdp">
     <div class="pdp__info">
       <nav class="crumbs label" aria-label="Breadcrumb"><a href="/lighting/">Products</a><span>/</span><a href={`/lighting/#${encodeURIComponent(p.cat)}`}>{p.cat}</a></nav>
+      {p.brand && <p class="pdp__brand label">{p.brand}</p>}
       <h1 class="giant">{p.name}</h1>
       <div class="series__copy">{p.body.map((t) => <p>{t}</p>)}</div>
+
+      {swatches.length > 0 && (
+        <div class="swatches" data-swatches data-name={full}>
+          <p class="label"><span class="dim">Colour</span> <span data-swatch-name>{colour!.name}</span></p>
+          <div class="swatches__row" role="group" aria-label="Choose a colour">
+            {swatches.map((s) => (
+              <a
+                class:list={['swatch', { 'is-on': s.id === colour!.id }]}
+                href={s.href}
+                aria-label={s.name}
+                aria-current={s.id === colour!.id ? 'true' : undefined}
+                data-swatch={s.id}
+                data-swatch-key={s.key}
+                data-swatch-src={s.src}
+                data-swatch-alt={s.alt}
+                data-swatch-label={s.name}
+                data-swatch-url={s.url}
+                style={`--swatch:${s.swatch}`}
+              ></a>
+            ))}
+          </div>
+        </div>
+      )}
+
       <dl class="spec-table label">
         {p.specs.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
       </dl>
-      <p class="pdp__price">{p.price ? rupees(p.price) : 'Price on request'}</p>
+      <Price p={p} size="page" />
       <div class="pdp__actions">
-        <div class="buy" data-buy={p.slug}>
+        <div class="buy" data-buy={cartKey}>
           <div class="qty" role="group" aria-label="Quantity">
             <button type="button" data-step="-1" aria-label="One fewer">−</button>
             <output data-qty>1</output>
@@ -48,13 +97,17 @@ const jsonld = {
           </div>
           <button class="btn btn--fill label" type="button" data-add-many>Add to order list</button>
         </div>
-        <a class="btn label" href={orderLink(p.sku)}>Ask about this on WhatsApp</a>
+        <a class="btn label" href={orderLink(named, pageUrl)} data-ask={full}>Ask about this on WhatsApp</a>
         {p.reel && <a class="btn label" href={p.reel}>Watch the reel on Instagram</a>}
       </div>
-      <p class="pdp__note">{p.price ? 'Price as posted on our Instagram, per piece. ' : ''}Rates change with stock and quantity. Ask for the bulk rate.</p>
+      <p class="pdp__note">
+        {p.price ? 'Our price as posted on Instagram, per piece. ' : ''}
+        {p.mrp ? `MRP as listed by ${p.brand ?? 'the maker'}${p.price ? '' : ' for the model shown'}. ` : ''}
+        Rates change with stock and quantity. Ask for the bulk rate.
+      </p>
     </div>
-    <figure class="stage">
-      <Image src={p.image} alt={p.alt} widths={[700, 1100, 1400]} sizes="(max-width: 900px) 100vw, 58vw" loading="eager" fetchpriority="high" quality={84} transition:name={`product-${p.slug}`} />
+    <figure class="stage" data-pdp-stage>
+      <Image src={picture} alt={pictureAlt} widths={[700, 1100, 1400]} sizes="(max-width: 900px) 100vw, 58vw" loading="eager" fetchpriority="high" quality={84} transition:name={`product-${p.slug}`} />
     </figure>
   </article>
 

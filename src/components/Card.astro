@@ -1,19 +1,27 @@
 ---
 import { Image } from 'astro:assets';
-import { rupees, type Product } from '../data/products';
+import Price from './Price.astro';
+import { discount, type Product } from '../data/products';
 interface Props { p: Product; morph?: boolean }
 const { p, morph = true } = Astro.props;
+const off = discount(p);
 ---
-<article class="tile" data-cat={p.cat}>
+<article class="tile" data-cat={p.cat} data-brand={p.brand}>
   <a class="tile__link" href={`/products/${p.slug}/`}>
     <div class="tile__img">
+      {off > 0 && <span class="tile__badge label">{off}% off</span>}
       <Image src={p.image} alt={p.alt} width={700} height={700} widths={[280, 440, 700]} sizes="(max-width: 900px) 46vw, 24vw" fit="contain" quality={78} loading="lazy" transition:name={morph ? `product-${p.slug}` : undefined} />
+      {p.colours && (
+        <span class="tile__swatches" aria-label={`${p.colours.length} colours`}>
+          {p.colours.map((c) => <i style={`background:${c.swatch}`} title={c.name}></i>)}
+        </span>
+      )}
     </div>
     <div class="tile__text">
-      <h3>{p.name}</h3>
+      <h3>{p.brand && <span class="tile__brand">{p.brand}</span>} {p.name}</h3>
       <p>{p.short}</p>
-      <span class="label">{p.price ? `From ${rupees(p.price)}` : 'Price on request'}</span>
+      <Price p={p} />
     </div>
   </a>
-  <button class="tile__add label" type="button" data-add={p.slug} aria-label={`Add ${p.name} to your order list`}>Add</button>
+  <button class="tile__add label" type="button" data-add={p.slug} aria-label={`Add ${p.brand ? p.brand + ' ' : ''}${p.name} to your order list`}>Add</button>
 </article>

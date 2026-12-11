@@ -1,0 +1,52 @@
+---
+/* Google reviews: the shop's real rating and real five-star reviews from its Google Maps listing
+   (src/data/reviews.json), as a fan of cards. The centre card is in front; arrows, a swipe or the
+   arrow keys bring the next one forward. */
+import data from '../data/reviews.json';
+const stars = (n: number) => Array.from({ length: 5 }, (_, i) => i < n);
+const full = Math.floor(data.rating);
+const part = Math.round((data.rating - full) * 100);
+const g = `<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>`;
+---
+<section class="reviews" aria-labelledby="reviews-h" data-reviews>
+  <div class="reviews__head">
+    <div>
+      <p class="label dim">Google reviews</p>
+      <h2 class="mid" id="reviews-h">{data.count} customers rate us {data.rating}.</h2>
+    </div>
+    <a class="reviews__score" href={data.url} target="_blank" rel="noopener" aria-label={`Rated ${data.rating} out of 5 from ${data.count} Google reviews`}>
+      <span class="reviews__g" set:html={g}></span>
+      <b>{data.rating}</b>
+      <span class="reviews__meta">
+        <span class="stars" style={`--part:${part}%`}>
+          {stars(5).map((_, i) => <i class:list={[{ on: i < full, part: i === full && part > 0 }]}></i>)}
+        </span>
+        <span class="label dim">{data.count} Google reviews</span>
+      </span>
+    </a>
+  </div>
+
+  <div class="reviews__stage" data-reviews-stage tabindex="0" aria-roledescription="carousel" aria-label="Customer reviews, use the arrow keys to move">
+    {data.reviews.map((r, i) => (
+      <figure class="review" data-review={i} aria-roledescription="slide" aria-label={`${i + 1} of ${data.reviews.length}`}>
+        <span class="review__quote" aria-hidden="true">”</span>
+        <blockquote>{r.text}</blockquote>
+        <figcaption>
+          <span class="review__avatar" aria-hidden="true">{r.name.trim()[0]}</span>
+          <span class="review__who">
+            <b>{r.name}</b>
+            <span class="stars stars--small" aria-label={`${r.stars} out of 5 stars`}>{stars(r.stars).map((on) => <i class:list={[{ on }]}></i>)}</span>
+          </span>
+          <span class="review__when label dim">{r.when}</span>
+          <span class="review__g" set:html={g}></span>
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+
+  <div class="reviews__nav">
+    <button class="reviews__btn" type="button" data-reviews-prev aria-label="Previous review"><span aria-hidden="true">←</span></button>
+    <button class="reviews__btn" type="button" data-reviews-next aria-label="Next review"><span aria-hidden="true">→</span></button>
+  </div>
+  <a class="reviews__more label" href={data.url} target="_blank" rel="noopener">Read all {data.count} reviews on Google <span aria-hidden="true">↗</span></a>
+</section>

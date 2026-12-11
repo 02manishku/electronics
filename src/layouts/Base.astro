@@ -3,17 +3,24 @@ import { ClientRouter } from 'astro:transitions';
 import { getImage } from 'astro:assets';
 import '@fontsource-variable/host-grotesk';
 import '../styles/site.css';
-import { shop, products, orderLink } from '../data/products';
+import { shop, products, orderLink, productUrl, title as fullTitle } from '../data/products';
+import Reviews from '../components/Reviews.astro';
 
-interface Props { title: string; description: string; image?: string; jsonld?: object | object[]; over?: boolean }
-const { title, description, image = '/share.jpg', jsonld, over = false } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site);
+interface Props { title: string; description: string; image?: string; jsonld?: object | object[]; over?: boolean; canonicalPath?: string; reviews?: boolean }
+const { title, description, image = '/share.jpg', jsonld, over = false, canonicalPath, reviews = true } = Astro.props;
+const pageUrl = new URL(Astro.url.pathname, Astro.site);
+const canonical = new URL(canonicalPath ?? Astro.url.pathname, Astro.site);
 const ogImage = new URL(image, Astro.site);
 const path = Astro.url.pathname;
 
-// what the order list needs to know about each product
-const thumbs = await Promise.all(products.map((p) => getImage({ src: p.image, width: 160, height: 160, fit: 'contain', format: 'webp', quality: 70 })));
-const catalog = products.map((p, i) => ({ slug: p.slug, name: p.name, price: p.price ?? null, thumb: thumbs[i].src }));
+/* What the order list needs to know: one entry per product, and one per extra colour, each with
+   its page address so the WhatsApp message can carry the product's picture. */
+const entries = products.flatMap((p) => [
+  { key: p.slug, name: fullTitle(p) + (p.colours ? `, ${p.colours[0].name.toLowerCase()}` : ''), price: p.price ?? null, image: p.image, url: productUrl(p.slug) },
+  ...(p.colours ?? []).slice(1).map((c) => ({ key: `${p.slug}-${c.id}`, name: `${fullTitle(p)}, ${c.name.toLowerCase()}`, price: p.price ?? null, image: c.image, url: productUrl(p.slug, c.id) })),
+]);
+const thumbs = await Promise.all(entries.map((e) => getImage({ src: e.image, width: 160, height: 160, fit: 'contain', format: 'webp', quality: 70 })));
+const catalog = entries.map((e, i) => ({ slug: e.key, name: e.name, price: e.price, url: e.url, thumb: thumbs[i].src }));
 
 const business = {
   '@context': 'https://schema.org',
@@ -41,8 +48,9 @@ const ld = [business, ...(jsonld ? [jsonld].flat() : [])];
 <meta property="og:site_name" content={shop.name}>
 <meta property="og:title" content={title}>
 <meta property="og:description" content={description}>
-<meta property="og:url" content={canonical}>
+<meta property="og:url" content={pageUrl}>
 <meta property="og:image" content={ogImage}>
+<meta property="og:image:alt" content={title}>
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#ffffff">
@@ -92,7 +100,7 @@ const ld = [business, ...(jsonld ? [jsonld].flat() : [])];
   </div>
 </div>
 
-<main id="main"><slot /></main>
+<main id="main"><slot />{reviews && <Reviews />}</main>
 
 <footer class="footer">
   <div class="footer__top">

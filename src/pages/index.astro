@@ -2,13 +2,26 @@
 import { Image, getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Tile from '../components/Card.astro';
-import { products, categories, bySlug, rupees, shop, orderLink } from '../data/products';
+import Price from '../components/Price.astro';
+import { products, categories, bySlug, rupees, shop, orderLink, productUrl, title } from '../data/products';
 import room from '../assets/room.png';
 import kitchen from '../assets/kitchen.png';
 
 const series = ['deep-cob-12w-rose-gold', 'deep-cob-12w-gun-black', 'deep-cob-18w-white', 'linear-10w-5-eye'].map(bySlug);
 const stage = await Promise.all(series.map((p) => getImage({ src: p.image, width: 1200, format: 'webp', quality: 82 })));
 const band = ['cylinder-cob-12w', 'tilt-spot-rose-gold'].map(bySlug);
+const lightingCats = ['Recessed', 'Surface', 'Panel & Strip', 'Outdoor'] as const;
+const lighting = products.filter((p) => (lightingCats as readonly string[]).includes(p.cat));
+const fan = bySlug('bldc-underlight-fan-6-blade');
+const fanColours = await Promise.all(fan.colours!.map(async (c, i) => ({
+  ...c,
+  key: i === 0 ? fan.slug : `${fan.slug}-${c.id}`,
+  url: productUrl(fan.slug, i === 0 ? undefined : c.id),
+  src: (await getImage({ src: c.image, width: 1200, format: 'webp', quality: 84 })).src,
+})));
+const lakzen = products.filter((p) => p.brand === 'Lakzen');
+const heaters = products.filter((p) => p.cat === 'Water heaters');
+const heaterBrands = [...new Set(heaters.map((p) => p.brand).filter(Boolean))];
 
 // Prices as posted on the shop's Instagram reels (December 2026).
 const prices = [
@@ -56,12 +69,12 @@ const prices = [
             <a class="row" href={`/products/${p.slug}/`} data-stage-src={stage[i].src} data-stage-alt={p.alt}>
               <div class="row__thumb"><Image src={p.image} alt="" width={300} height={365} fit="contain" quality={72} /></div>
               <div>
-                <h3>{p.name}</h3>
+                <h3>{p.brand && <span class="tile__brand">{p.brand}</span>} {p.name}</h3>
                 <p>{p.short}</p>
                 <div class="specs label">
                   {p.specs.slice(0, 2).map(([k, v]) => <span><span class="dim">{k}</span><span>{v}</span></span>)}
-                  <span><span class="dim">Price</span><span>{rupees(p.price)}</span></span>
                 </div>
+                <Price p={p} size="row" />
               </div>
             </a>
           </li>
@@ -85,14 +98,53 @@ const prices = [
   </section>
 
   <section class="collections" id="collections">
-    <h2 class="mid">In the showroom</h2>
+    <h2 class="mid">Lights in the showroom</h2>
     <div class="chips" data-chips="#collections">
       <button class="chip label is-on" data-filter="All" aria-pressed="true">All</button>
-      {categories.map((c) => <button class="chip label" data-filter={c} aria-pressed="false">{c}</button>)}
+      {lightingCats.map((c) => <button class="chip label" data-filter={c} aria-pressed="false">{c}</button>)}
     </div>
     <div class="tiles">
-      {products.map((p) => <Tile p={p} />)}
+      {lighting.map((p) => <Tile p={p} />)}
     </div>
+  </section>
+
+  <section class="colours" id="fans" aria-labelledby="fans-h" data-colour-scope>
+    <div class="colours__text">
+      <p class="label dim">{fan.brand}</p>
+      <h2 class="giant" id="fans-h">One fan.<br>Four finishes.</h2>
+      <p class="colours__lead">A six-blade BLDC ceiling fan with a colour-changing underlight, run from the remote. Pick the finish that suits the room.</p>
+      <div class="swatches" data-swatches data-name={title(fan)}>
+        <p class="label"><span class="dim">Colour</span> <span data-swatch-name>{fanColours[0].name}</span></p>
+        <div class="swatches__row" role="group" aria-label="Choose a colour">
+          {fanColours.map((c, i) => (
+            <a
+              class:list={['swatch', { 'is-on': i === 0 }]}
+              href={i === 0 ? `/products/${fan.slug}/` : `/products/${fan.slug}-${c.id}/`}
+              aria-label={c.name}
+              aria-current={i === 0 ? 'true' : undefined}
+              data-swatch={c.id}
+              data-swatch-key={c.key}
+              data-swatch-src={c.src}
+              data-swatch-alt={c.alt}
+              data-swatch-label={c.name}
+              data-swatch-url={c.url}
+              style={`--swatch:${c.swatch}`}
+            ></a>
+          ))}
+        </div>
+      </div>
+      <Price p={fan} size="page" />
+      <div class="colours__actions" data-buy={fan.slug}>
+        <button class="btn btn--fill label" type="button" data-add-many>Add to order list</button>
+        <a class="btn label" href={`/products/${fan.slug}/`} data-swatch-link>See the fan</a>
+      </div>
+    </div>
+    <figure class="colours__stage" data-colour-stage>
+      <img src={fanColours[0].src} alt={fanColours[0].alt} width="1200" height="1200" loading="lazy">
+    </figure>
+    <ul class="colours__thumbs" aria-hidden="true">
+      {fanColours.map((c) => <li><Image src={c.image} alt="" width={200} height={200} fit="contain" quality={70} loading="lazy" /></li>)}
+    </ul>
   </section>
 
   <section class="band">
@@ -104,6 +156,36 @@ const prices = [
     </div>
     <div class="band__tiles">
       {band.map((p) => <Tile p={p} morph={false} />)}
+    </div>
+  </section>
+
+  <section class="lakzen" id="lakzen" aria-labelledby="lakzen-h">
+    <div class="lakzen__head">
+      <p class="label">Our own brand</p>
+      <h2 class="lakzen__word" id="lakzen-h">Lakzen</h2>
+      <div class="lakzen__intro">
+        <p class="lakzen__line">Safe connections. Stronger tomorrows.</p>
+        <p>Lakzen is the house brand of Garg Electricals: LED panels, spot lights, floodlights, and wires and cables, sold from our Budh Vihar showroom at our own price.</p>
+      </div>
+    </div>
+    <ul class="lakzen__facts">
+      <li><b>100%</b><span class="label">Copper in every wire</span></li>
+      <li><b>IS:694</b><span class="label">ISI marked cable</span></li>
+      <li><b>IP66</b><span class="label">Floodlights for rain and dust</span></li>
+      <li><b>2 yr</b><span class="label">Warranty on Lakzen lights</span></li>
+    </ul>
+    <div class="lakzen__tiles">
+      {lakzen.map((p) => <Tile p={p} morph={false} />)}
+    </div>
+  </section>
+
+  <section class="heaters" id="water-heaters" aria-labelledby="heaters-h">
+    <div class="heaters__head">
+      <h2 class="mid" id="heaters-h">Water heaters</h2>
+      <p>Storage geysers from {heaterBrands.slice(0, -1).join(', ')} and {heaterBrands.at(-1)}, on display and in stock at the showroom. Every one is sold with the maker's warranty.</p>
+    </div>
+    <div class="tiles">
+      {heaters.map((p) => <Tile p={p} morph={false} />)}
     </div>
   </section>
 

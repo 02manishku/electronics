@@ -8,32 +8,67 @@ import cylinder from '../assets/tiles/cylinder.png';
 import panel from '../assets/tiles/panel.png';
 import strip from '../assets/tiles/strip.png';
 import fan from '../assets/tiles/fan.png';
+import fanSilver from '../assets/tiles/fan-silver.png';
+import fanGold from '../assets/tiles/fan-gold.png';
+import fanBrown from '../assets/tiles/fan-brown.png';
+import flood60 from '../assets/tiles/lakzen-flood-60.png';
+import flood120 from '../assets/tiles/lakzen-flood-120.png';
+import hexa from '../assets/tiles/lakzen-hexa.png';
+import wire from '../assets/tiles/lakzen-wire.png';
+import gCare from '../assets/tiles/geyser-crompton-care.png';
+import gDlx from '../assets/tiles/geyser-crompton-dlx.png';
+import gAcenza from '../assets/tiles/geyser-crompton-acenza.png';
+import gVguard from '../assets/tiles/geyser-vguard.png';
+import gHindware from '../assets/tiles/geyser-hindware.png';
+import gVoleno from '../assets/tiles/geyser-venus-voleno.png';
+import gPexon from '../assets/tiles/geyser-venus-pexon.png';
+import gHavells from '../assets/tiles/geyser-havells.png';
+import gEcoV from '../assets/tiles/geyser-ecolink-v.png';
+import gEcoH from '../assets/tiles/geyser-ecolink-h.png';
+import gShirley from '../assets/tiles/geyser-rs-shirley.png';
 
-export type Category = 'Recessed' | 'Surface' | 'Panel & Strip' | 'Fans';
+export type Category = 'Recessed' | 'Surface' | 'Panel & Strip' | 'Outdoor' | 'Fans' | 'Water heaters' | 'Wires';
+
+export interface Colour {
+  /** short id used in the page address, e.g. "silver" */
+  id: string;
+  name: string;
+  /** the swatch colour shown on the button */
+  swatch: string;
+  image: ImageMetadata;
+  alt: string;
+}
 
 export interface Product {
   slug: string;
-  code: string;
-  /** Name sent to the showroom in the WhatsApp enquiry */
-  sku: string;
+  /** The maker, shown before the item name everywhere. Leave out when it is not known for certain. */
+  brand?: string;
+  /** The item name without the brand */
   name: string;
   cat: Category;
   series?: string;
   short: string;
   body: string[];
   specs: [string, string][];
-  /** Indicative price in rupees. Leave undefined for "on request". */
+  /** The shop's own selling price in rupees, as posted by the shop. Leave out for "on request". */
   price?: number;
+  /** The manufacturer's MRP in rupees, from the maker or a marketplace listing (see mrpSource). */
+  mrp?: number;
+  /** Where the MRP was read, so it can be checked */
+  mrpSource?: string;
   image: ImageMetadata;
   alt: string;
   reel?: string;
+  /** Colour choices; the first one is the default and uses `image` */
+  colours?: Colour[];
 }
 
-export const categories: Category[] = ['Recessed', 'Surface', 'Panel & Strip', 'Fans'];
+/* The order the categories appear in on the filters */
+export const categories: Category[] = ['Recessed', 'Surface', 'Panel & Strip', 'Outdoor', 'Wires', 'Fans', 'Water heaters'];
 
 export const products: Product[] = [
   {
-    slug: 'deep-cob-12w-rose-gold', code: 'D12 Rose Gold', sku: 'Deep COB 12W, Rose Gold', name: 'Deep COB 12W, rose gold',
+    slug: 'deep-cob-12w-rose-gold', name: 'Deep COB 12W, rose gold',
     cat: 'Recessed', series: 'Deep Series',
     short: 'Deep COB downlight, black body, rose gold reflector',
     body: [
@@ -41,10 +76,10 @@ export const products: Product[] = [
       'Die-cast aluminium body with spring clips. Fits a 3 inch cutout.',
     ],
     specs: [['Watts', '12W'], ['Lumens', 'Up to 1600'], ['Cutout', '3 inch'], ['Body', 'Die-cast aluminium'], ['Reflector', 'Rose gold'], ['Guarantee', '2 years']],
-    price: 480, image: deepRose, alt: 'Two deep COB downlights with rose gold reflectors on a black plinth',
+    price: 480, image: deepRose, alt: 'Two deep COB downlights with rose gold reflectors',
   },
   {
-    slug: 'deep-cob-12w-gun-black', code: 'D12 Gun Black', sku: 'Deep COB 12W, Gun Black', name: 'Deep COB 12W, gun black',
+    slug: 'deep-cob-12w-gun-black', brand: 'Orient', name: 'Deep COB 12W, gun black',
     cat: 'Recessed', series: 'Deep Series',
     short: 'Deep COB downlight, black body, gun black reflector',
     body: [
@@ -52,11 +87,12 @@ export const products: Product[] = [
       'Die-cast aluminium body with spring clips. Fits a 3 inch cutout.',
     ],
     specs: [['Watts', '12W'], ['Lumens', 'Up to 1600'], ['Cutout', '3 inch'], ['Body', 'Die-cast aluminium'], ['Reflector', 'Gun black'], ['Guarantee', '2 years']],
-    price: 480, image: deepBlack, alt: 'Two deep COB downlights with gun black reflectors on a black plinth',
+    price: 480, mrp: 1750, mrpSource: 'orientelectric.com, Prism Deep COB LED Downlighter 12W',
+    image: deepBlack, alt: 'Two deep COB downlights with gun black reflectors',
     reel: 'https://www.instagram.com/p/DgrG2YsT0sv',
   },
   {
-    slug: 'deep-cob-18w-white', code: 'D18 White', sku: 'Deep COB 18W, White', name: 'Deep COB 18W, white',
+    slug: 'deep-cob-18w-white', name: 'Deep COB 18W, white',
     cat: 'Recessed', series: 'Deep Series',
     short: 'Deep COB downlight, white trim, silver reflector',
     body: [
@@ -67,7 +103,7 @@ export const products: Product[] = [
     image: deepWhite, alt: 'White deep COB downlight with silver reflector',
   },
   {
-    slug: 'linear-10w-5-eye', code: 'L10 Linear', sku: 'Linear Light 10W, 5 Eye', name: 'Linear light 10W',
+    slug: 'linear-10w-5-eye', brand: 'Nueon', name: 'Linear light 10W',
     cat: 'Recessed',
     short: 'Recessed linear spotlight with five lenses in a metal body',
     body: [
@@ -75,11 +111,22 @@ export const products: Product[] = [
       'Used over counters, along corridors and in false ceilings. 1 year warranty.',
     ],
     specs: [['Watts', '10W'], ['Lenses', '5'], ['Body', 'Metal'], ['Warranty', '1 year']],
-    price: 290, image: linear, alt: 'Black five-lens linear spotlight on a black plinth',
+    price: 290, image: linear, alt: 'Black five-lens linear spotlight',
     reel: 'https://www.instagram.com/p/DgjXE4EIEdE',
   },
   {
-    slug: 'tilt-spot-rose-gold', code: 'T1 Tilt Spot', sku: 'Tilt Spot, Rose Gold', name: 'Tilt spotlight',
+    slug: 'lakzen-hexa-led-spot', brand: 'Lakzen', name: 'Hexa LED spot light',
+    cat: 'Recessed',
+    short: 'Round recessed spot light with a gold reflector, 2 year warranty',
+    body: [
+      'A compact recessed LED spot light with a white trim and a deep gold reflector.',
+      'Energy saving, long life and low heat. 2 year warranty.',
+    ],
+    specs: [['Type', 'Recessed spot'], ['Trim', 'White'], ['Reflector', 'Gold'], ['Warranty', '2 years']],
+    image: hexa, alt: 'Lakzen Hexa LED spot light with a gold reflector beside its box',
+  },
+  {
+    slug: 'tilt-spot-rose-gold', name: 'Tilt spotlight',
     cat: 'Surface',
     short: 'Surface spotlight, swivel head, rose gold reflector',
     body: [
@@ -90,19 +137,19 @@ export const products: Product[] = [
     image: tilt, alt: 'Adjustable black surface spotlight with rose gold reflector',
   },
   {
-    slug: 'cylinder-cob-12w', code: 'C12 Cylinder', sku: 'Cylinder COB 12W', name: 'Cylinder light 12W',
+    slug: 'cylinder-cob-12w', brand: 'Hope', name: 'Cylinder light 12W',
     cat: 'Surface',
     short: 'Surface cylinder COB for slab ceilings, no cutout needed',
     body: [
       'A 12W surface-mounted cylinder COB light. It fixes straight to a slab ceiling, so it needs no cutout and no false ceiling.',
-      'Black body with a rose gold reflector. 2 year guarantee.',
+      '2 year guarantee.',
     ],
     specs: [['Watts', '12W'], ['Mount', 'Surface'], ['Reflector', 'Rose gold'], ['Guarantee', '2 years']],
     price: 500, image: cylinder, alt: 'Two black cylinder lights with rose gold reflectors',
     reel: 'https://www.instagram.com/p/DgcExl0Be58',
   },
   {
-    slug: 'slim-panel-18w', code: 'P18 Slim Panel', sku: 'Slim Panel 18W', name: 'LED panel 18W',
+    slug: 'slim-panel-18w', brand: 'Lakzen', name: 'LED panel 18W',
     cat: 'Panel & Strip',
     short: 'Round or square panel, 6 inch cutout, 2 year guarantee',
     body: [
@@ -114,7 +161,7 @@ export const products: Product[] = [
     reel: 'https://www.instagram.com/p/DgUWud9hwHc',
   },
   {
-    slug: 'led-strip-240', code: 'S240 Strip', sku: 'LED Strip 240 LED, 220V', name: 'LED strip, 240 LED',
+    slug: 'led-strip-240', brand: 'Light On', name: 'LED strip, 240 LED',
     cat: 'Panel & Strip',
     short: '240 LED strip that runs straight off 220V, no driver',
     body: [
@@ -126,25 +173,188 @@ export const products: Product[] = [
     reel: 'https://www.instagram.com/reel/DcniAmAhIqP/',
   },
   {
-    slug: 'bldc-underlight-fan-6-blade', code: 'F6 Underlight', sku: 'BLDC Underlight Fan, 6 Blade', name: 'BLDC fan, 6 blade',
+    slug: 'lakzen-floodlight-60w', brand: 'Lakzen', name: 'LED floodlight 60W',
+    cat: 'Outdoor',
+    short: 'IP66 LED floodlight in a die-cast frame, for walls, signs and yards',
+    body: [
+      'A 60W LED floodlight with an IP66 rating, so rain and dust stay out.',
+      'Die-cast frame with a clear front glass and an adjustable mounting bracket.',
+    ],
+    specs: [['Watts', '60W'], ['Rating', 'IP66'], ['Body', 'Die-cast'], ['Mount', 'Adjustable bracket']],
+    image: flood60, alt: 'Lakzen 60W IP66 LED floodlight',
+  },
+  {
+    slug: 'lakzen-floodlight-120w', brand: 'Lakzen', name: 'LED floodlight 120W',
+    cat: 'Outdoor',
+    short: 'High-output IP66 LED floodlight for large yards, parking and facades',
+    body: [
+      'A 120W LED floodlight with an IP66 rating, for large open areas.',
+      'Die-cast frame with a clear front glass and an adjustable mounting bracket.',
+    ],
+    specs: [['Watts', '120W'], ['Rating', 'IP66'], ['Body', 'Die-cast'], ['Mount', 'Adjustable bracket']],
+    image: flood120, alt: 'Lakzen 120W IP66 LED floodlight',
+  },
+  {
+    slug: 'lakzen-wire-1-5-sqmm-90m', brand: 'Lakzen', name: 'PVC multistrand wire 1.5 sq mm, 90 m',
+    cat: 'Wires',
+    short: '100% copper house wire, flame retardant, 1100 V, 90 metre coil',
+    body: [
+      'PVC insulated multistrand wire, 1.5 sq mm, in a 90 metre coil. 100% electrolytic grade copper.',
+      'Flame retardant and lead free, rated 1100 volts. ISI marked to IS:694. For house wiring, buildings, appliances and panels.',
+    ],
+    specs: [['Size', '1.5 sq mm'], ['Length', '90 m'], ['Conductor', '100% copper'], ['Voltage', '1100 V'], ['Standard', 'IS:694']],
+    image: wire, alt: 'Lakzen 1.5 sq mm wire box with a coil of red wire',
+  },
+  {
+    slug: 'bldc-underlight-fan-6-blade', brand: 'Breezalit', name: 'BLDC fan, 6 blade',
     cat: 'Fans',
-    short: 'Six-blade BLDC ceiling fan with a colour-changing underlight',
+    short: 'Six-blade BLDC ceiling fan with a colour-changing underlight, in four finishes',
     body: [
       'A six-blade BLDC ceiling fan with an LED underlight that changes colour.',
-      'The fan and the light are both controlled from the remote.',
+      'The fan and the light are both controlled from the remote. Available in white, silver, champagne gold and dark brown.',
     ],
-    specs: [['Motor', 'BLDC'], ['Blades', '6'], ['Light', 'Colour-changing LED'], ['Control', 'Remote']],
-    price: 4500, image: fan, alt: 'White six-blade ceiling fan with a glowing underlight',
+    specs: [['Motor', 'BLDC'], ['Blades', '6'], ['Light', 'Colour-changing LED'], ['Control', 'Remote'], ['Finishes', '4']],
+    price: 4500, image: fan, alt: 'White six-blade ceiling fan with rose gold trim and a glowing underlight',
     reel: 'https://www.instagram.com/p/DgeLLhdB_DJ',
+    colours: [
+      { id: 'white', name: 'White', swatch: '#f4f2ee', image: fan, alt: 'White six-blade ceiling fan with rose gold trim and a glowing underlight' },
+      { id: 'silver', name: 'Silver', swatch: '#b9bcc0', image: fanSilver, alt: 'Silver six-blade ceiling fan with chrome trim and a glowing underlight' },
+      { id: 'gold', name: 'Champagne gold', swatch: '#d8c99a', image: fanGold, alt: 'Champagne gold six-blade ceiling fan with chrome trim and a glowing underlight' },
+      { id: 'brown', name: 'Dark brown', swatch: '#3b2a24', image: fanBrown, alt: 'Dark brown six-blade ceiling fan with rose gold trim and a glowing underlight' },
+    ],
+  },
+
+  /* Water heaters: MRPs from the makers' sites or their marketplace listings, for the capacity named.
+     The shop's own price is not known yet, so `price` is left out until the shop gives it. */
+  {
+    slug: 'crompton-solarium-care', brand: 'Crompton', name: 'Solarium Care geyser',
+    cat: 'Water heaters',
+    short: '5 star storage geyser with bath modes and a glassline tank',
+    body: [
+      'A 5 star rated storage water heater with a 2000W element and a glassline coated tank.',
+      'MRP shown for the 15 litre model. Also made in 10 and 25 litres.',
+    ],
+    specs: [['Capacity', '15 L (also 10, 25)'], ['Rating', '5 star'], ['Wattage', '2000W'], ['Tank', 'Glassline coated']],
+    mrp: 13500, mrpSource: 'crompton.co.in, Solarium Care 15-L',
+    image: gCare, alt: 'Crompton Solarium Care storage geyser',
+  },
+  {
+    slug: 'crompton-solarium-dlx', brand: 'Crompton', name: 'Solarium DLX geyser',
+    cat: 'Water heaters',
+    short: 'Storage geyser with a glossy black front and a display',
+    body: ['A storage water heater with a glossy black front panel and a temperature display.'],
+    specs: [['Capacity', '15 L'], ['Type', 'Storage']],
+    image: gDlx, alt: 'Crompton Solarium DLX storage geyser',
+  },
+  {
+    slug: 'crompton-acenza-plus', brand: 'Crompton', name: 'Acenza Plus geyser',
+    cat: 'Water heaters',
+    short: 'Vertical 5 star storage geyser with a glassline tank',
+    body: [
+      'A vertical 5 star rated storage water heater with a glassline coated tank and a copper heating element.',
+      'MRP shown for the 15 litre model.',
+    ],
+    specs: [['Capacity', '15 L'], ['Rating', '5 star'], ['Tank', 'Glassline coated'], ['Tank warranty', '7 years']],
+    mrp: 10700, mrpSource: 'Amazon and Flipkart listings, Acenza Plus 15L ASWH-6115',
+    image: gAcenza, alt: 'Crompton Acenza Plus vertical storage geyser',
+  },
+  {
+    slug: 'vguard-luxecube', brand: 'V-Guard', name: 'Luxecube geyser',
+    cat: 'Water heaters',
+    short: '5 star storage geyser with thermocline technology',
+    body: ['A 5 star rated storage water heater with V-Guard\'s thermocline technology for more hot water from the same tank. Made in 10, 15 and 25 litres.'],
+    specs: [['Capacity', '10, 15, 25 L'], ['Rating', '5 star'], ['Type', 'Storage']],
+    image: gVguard, alt: 'V-Guard Luxecube storage geyser',
+  },
+  {
+    slug: 'hindware-atlantic-alivio', brand: 'Hindware Atlantic', name: 'Alivio geyser',
+    cat: 'Water heaters',
+    short: '5 star storage geyser with a titanium shielded tank',
+    body: [
+      'A 5 star rated storage water heater with a 2kW element, 8 bar pressure and a titanium core shield tank.',
+      'MRP shown for the 15 litre model.',
+    ],
+    specs: [['Capacity', '15 L'], ['Rating', '5 star'], ['Wattage', '2 kW'], ['Pressure', '8 bar']],
+    mrp: 18990, mrpSource: 'pricehistory.app tracking the Amazon listing, Alivio 15L',
+    image: gHindware, alt: 'Hindware Atlantic Alivio storage geyser',
+  },
+  {
+    slug: 'venus-voleno', brand: 'Venus', name: 'Voleno geyser',
+    cat: 'Water heaters',
+    short: 'Vertical storage geyser with a floral front',
+    body: ['A vertical storage water heater with a bronze floral design. MRP shown for the 25 litre model.'],
+    specs: [['Capacity', '25 L'], ['Type', 'Storage']],
+    mrp: 10750, mrpSource: 'Amazon listing, Venus Voleno 25 ltr',
+    image: gVoleno, alt: 'Venus Voleno vertical storage geyser',
+  },
+  {
+    slug: 'venus-pexon', brand: 'Venus', name: 'Pexon geyser, 25 L',
+    cat: 'Water heaters',
+    short: '25 litre storage geyser with a Permacoat tank for hard water',
+    body: ['A 25 litre, 4 star rated storage water heater with a 2000W element, a Permacoat inner tank for hard water and a multi-safety system.'],
+    specs: [['Capacity', '25 L'], ['Rating', '4 star'], ['Wattage', '2000W'], ['Tank', 'Permacoat']],
+    mrp: 14400, mrpSource: 'Flipkart listing, Venus Pexon 25 liter (25PX)',
+    image: gPexon, alt: 'Venus Pexon vertical storage geyser',
+  },
+  {
+    slug: 'havells-storage-geyser', brand: 'Havells', name: 'Storage geyser for hard water',
+    cat: 'Water heaters',
+    short: 'Vertical storage geyser engineered for hard water',
+    body: ['A vertical storage water heater engineered for hard water.'],
+    specs: [['Type', 'Storage'], ['Made for', 'Hard water']],
+    image: gHavells, alt: 'Havells vertical storage geyser engineered for hard water',
+  },
+  {
+    slug: 'ecolink-digital-geyser-vertical', brand: 'Ecolink', name: 'Digital geyser, vertical',
+    cat: 'Water heaters',
+    short: 'Vertical storage geyser with a touch panel',
+    body: ['A vertical storage water heater with a digital touch panel.'],
+    specs: [['Type', 'Storage'], ['Control', 'Digital touch']],
+    image: gEcoV, alt: 'Ecolink vertical digital storage geyser',
+  },
+  {
+    slug: 'ecolink-digital-geyser-square', brand: 'Ecolink', name: 'Digital geyser, square',
+    cat: 'Water heaters',
+    short: 'Square storage geyser with a touch panel',
+    body: ['A square storage water heater with a digital touch panel.'],
+    specs: [['Type', 'Storage'], ['Control', 'Digital touch']],
+    image: gEcoH, alt: 'Ecolink square digital storage geyser',
+  },
+  {
+    slug: 'rs-shirley-storage-geyser', brand: 'RS Shirley', name: 'Storage geyser',
+    cat: 'Water heaters',
+    short: 'Vertical storage geyser with a floral front',
+    body: ['A vertical storage water heater with a red floral design.'],
+    specs: [['Type', 'Storage']],
+    image: gShirley, alt: 'RS Shirley vertical storage geyser',
   },
 ];
 
-export const orderLink = (item?: string) =>
+/* "Brand name" plus "item name", as the client wants it everywhere */
+export const title = (p: Pick<Product, 'brand' | 'name'>) => (p.brand ? `${p.brand} ${p.name}` : p.name);
+
+/* The discount only when both the MRP and the shop's price are known */
+export const discount = (p: Pick<Product, 'mrp' | 'price'>) =>
+  p.mrp && p.price && p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
+
+/* The site's public address, used in WhatsApp messages so they show the product's picture */
+export const SITE = 'https://garg-electronics.vercel.app';
+export const productUrl = (slug: string, colour?: string) => `${SITE}/products/${slug}${colour ? `-${colour}` : ''}/`;
+
+/* A WhatsApp message about one product: the page address goes on its own line, so WhatsApp
+   shows the product's picture and name as a preview card above the message */
+export const orderLink = (item?: string, url?: string) =>
   `https://wa.me/${shop.whatsapp}?text=${encodeURIComponent(
-    item ? `Hello Garg Electricals, please share price and availability for ${item}.` : 'Hello Garg Electricals, I would like to place an order.',
+    item
+      ? `Hello Garg Electricals, please share price and availability for ${item}.${url ? `\n${url}` : ''}`
+      : 'Hello Garg Electricals, I would like to place an order.',
   )}`;
 
-export const bySlug = (slug: string) => products.find((p) => p.slug === slug)!;
+export const bySlug = (slug: string) => {
+  const p = products.find((x) => x.slug === slug);
+  if (!p) throw new Error(`No product "${slug}"`);
+  return p;
+};
 export const rupees = (n?: number) => (n ? `₹${n.toLocaleString('en-IN')}` : 'On request');
 
 export const shop = {

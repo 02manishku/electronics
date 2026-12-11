@@ -2,7 +2,7 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  site: 'https://gargelectricals.in',
+  site: 'https://garg-electronics.vercel.app',
   integrations: [sitemap()],
   build: { inlineStylesheets: 'auto' },
 });
