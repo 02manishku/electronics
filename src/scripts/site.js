@@ -589,8 +589,11 @@ function swatches() {
 }
 const ASK_PHONE = '917065540544';
 
-/* Google reviews: a fan of cards. The one in front is the current review; the rest lean away on
-   either side. Arrows, a swipe or the arrow keys move along; the fan wraps round at the ends. */
+/* Google reviews: a row of cards that turns like a dial. One number, `base + scrolled`, says which
+   card is in front (it can sit between two while moving). A drag follows the mouse or finger 1:1
+   and keeps its speed when let go; a sideways trackpad swipe turns it; page scrolling past the
+   section turns it gently; arrows and arrow keys step one card. When it comes to rest it settles
+   on the nearest card. */
 function reviews() {
   const box = document.querySelector('[data-reviews]');
   if (!box) return;
@@ -598,49 +601,140 @@ function reviews() {
   const cards = [...box.querySelectorAll('[data-review]')];
   const n = cards.length;
   if (!n) return;
-  let at = 0;
-  const place = () => {
+  const atLabel = box.querySelector('[data-reviews-at]');
+  const track = box.querySelector('[data-reviews-track]');
+  const state = { base: 0 };
+  let scrolled = 0;
+  let front = -1;
+  let tween = null;
+  let settleTimer = 0;
+
+  const wrap = (d) => { d = ((d % n) + n) % n; return d > n / 2 ? d - n : d; };
+  const spacing = () => cards[0].offsetWidth * (innerWidth < 700 ? 0.94 : 0.84);
+  const pos = () => state.base + scrolled;
+
+  const render = () => {
+    const p = pos();
     const narrow = innerWidth < 700;
+    const gap = spacing();
     cards.forEach((card, i) => {
-      let d = i - at;
-      if (d > n / 2) d -= n;
-      if (d < -n / 2) d += n;
+      const d = wrap(i - p);
       const a = Math.abs(d);
-      const shown = a <= (narrow ? 1 : 2);
-      card.style.setProperty('--d', d);
-      card.style.setProperty('--a', a);
-      card.style.zIndex = String(10 - a);
-      card.classList.toggle('is-front', d === 0);
-      card.classList.toggle('is-hidden', !shown);
-      card.setAttribute('aria-hidden', String(d !== 0));
+      const c = Math.max(-3, Math.min(3, d));
+      const fade = narrow ? Math.max(0, 1 - Math.max(0, a - 1) / 0.6) : Math.max(0, 1 - Math.max(0, a - 2) / 0.8);
+      card.style.transform = `translate3d(${d * gap}px, ${Math.min(a, 3) * 10}px, ${-Math.min(a, 3) * 120}px) rotateY(${-c * 9}deg)`;
+      card.style.opacity = String(fade);
+      card.style.zIndex = String(100 - Math.round(a * 10));
+      card.style.pointerEvents = fade < 0.3 ? 'none' : '';
+      card.style.visibility = fade === 0 ? 'hidden' : '';
     });
+    const now = ((Math.round(p) % n) + n) % n;
+    if (now !== front) {
+      front = now;
+      cards.forEach((card, i) => {
+        card.classList.toggle('is-front', i === now);
+        card.setAttribute('aria-hidden', String(i !== now));
+      });
+      if (atLabel) atLabel.textContent = String(now + 1).padStart(2, '0');
+      if (track) track.style.setProperty('--p', String(now));
+    }
   };
-  const go = (step) => { at = (at + step + n) % n; place(); };
-  box.querySelector('[data-reviews-prev]').addEventListener('click', () => go(-1));
-  box.querySelector('[data-reviews-next]').addEventListener('click', () => go(1));
+
+  /* bring `base` to the value that puts card `target` (an unwrapped position) in front */
+  const settle = (target, quick) => {
+    if (tween) tween.kill();
+    const to = target - scrolled;
+    if (reduced) { state.base = to; render(); return; }
+    tween = gsap.to(state, { base: to, duration: quick ? 0.45 : 0.8, ease: 'power3.out', onUpdate: render });
+  };
+  const settleNearest = () => settle(Math.round(pos()));
+  const step = (k) => settle(Math.round(pos()) + k, true);
+
+  box.querySelector('[data-reviews-prev]').addEventListener('click', () => step(-1));
+  box.querySelector('[data-reviews-next]').addEventListener('click', () => step(1));
   stage.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
-    if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
   });
-  cards.forEach((card, i) => card.addEventListener('click', () => {
-    let d = i - at;
-    if (d > n / 2) d -= n;
-    if (d < -n / 2) d += n;
-    if (d) go(d);
-  }));
-  // a swipe: more than 40px sideways, and more sideways than down
-  let x0 = null, y0 = 0;
-  stage.addEventListener('pointerdown', (e) => { x0 = e.clientX; y0 = e.clientY; });
-  stage.addEventListener('pointerup', (e) => {
-    if (x0 === null) return;
-    const dx = e.clientX - x0, dy = e.clientY - y0;
-    x0 = null;
-    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1);
+
+  // drag: the cards follow the pointer, then glide on with the speed they were let go at
+  let drag = null;
+  stage.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    if (tween) tween.kill();
+    clearTimeout(settleTimer);
+    drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, base0: state.base, moved: false, lastX: e.clientX, lastT: performance.now(), v: 0 };
   });
-  stage.addEventListener('pointercancel', () => { x0 = null; });
-  addEventListener('resize', place);
-  cleanups.push(() => removeEventListener('resize', place));
-  place();
+  stage.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x0;
+    if (!drag.moved) {
+      if (Math.abs(dx) < 6) return;
+      if (Math.abs(e.clientY - drag.y0) > Math.abs(dx)) { drag = null; return; }   // a vertical swipe scrolls the page
+      drag.moved = true;
+      stage.classList.add('is-dragging');
+      try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+    const t = performance.now();
+    const dt = Math.max(1, t - drag.lastT);
+    drag.v = 0.8 * ((e.clientX - drag.lastX) / dt) + 0.2 * drag.v;   // px per ms, smoothed
+    drag.lastX = e.clientX; drag.lastT = t;
+    state.base = drag.base0 - dx / spacing();
+    render();
+  });
+  const release = (e) => {
+    if (!drag || (e && e.pointerId !== drag.id)) return;
+    const d = drag;
+    drag = null;
+    stage.classList.remove('is-dragging');
+    if (!d.moved) {
+      // a tap on a card at the side brings it to the front
+      const card = e && e.type === 'pointerup' && e.target.closest('[data-review]');
+      if (card) {
+        const k = wrap(Number(card.dataset.review) - pos());
+        if (Math.abs(k) >= 0.5) settle(Math.round(pos() + k), true);
+      }
+      return;
+    }
+    const fling = -(d.v * 260) / spacing();   // how many cards the throw carries on
+    settle(Math.round(pos() + Math.max(-3, Math.min(3, fling))));
+  };
+  stage.addEventListener('pointerup', release);
+  stage.addEventListener('pointercancel', release);
+  stage.addEventListener('lostpointercapture', release);
+
+  // a sideways trackpad swipe or shift + wheel turns the cards; an up-down wheel still scrolls the page
+  stage.addEventListener('wheel', (e) => {
+    const dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : (e.shiftKey ? e.deltaY : 0);
+    if (!dx) return;
+    e.preventDefault();
+    if (tween) tween.kill();
+    state.base += dx / spacing();
+    render();
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(settleNearest, 140);
+  }, { passive: false });
+
+  // scrolling the page past the section turns the cards by about three
+  if (!reduced) {
+    ScrollTrigger.create({
+      trigger: box,
+      start: 'top bottom',
+      end: 'bottom top',
+      onUpdate: (self) => {
+        scrolled = self.progress * 3;
+        if (!drag) {
+          render();
+          clearTimeout(settleTimer);
+          settleTimer = setTimeout(settleNearest, 160);
+        }
+      },
+    });
+  }
+
+  addEventListener('resize', render);
+  cleanups.push(() => { removeEventListener('resize', render); clearTimeout(settleTimer); if (tween) tween.kill(); });
+  render();
 }
 
 /* Films are full 1080p in three encodings: AV1 (smallest), HEVC (Safari) and H.264 (everything).
