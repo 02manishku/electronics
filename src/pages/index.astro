@@ -11,7 +11,8 @@ const series = ['deep-cob-12w-rose-gold', 'deep-cob-12w-gun-black', 'deep-cob-18
 const stage = await Promise.all(series.map((p) => getImage({ src: p.image, width: 1200, format: 'webp', quality: 82 })));
 const band = ['cylinder-cob-12w', 'tilt-spot-rose-gold'].map(bySlug);
 const lightingCats = ['Recessed', 'Surface', 'Panel & Strip', 'Outdoor'] as const;
-const lighting = products.filter((p) => (lightingCats as readonly string[]).includes(p.cat));
+// Lakzen has its own section straight after this grid, so its products are not repeated here
+const lighting = products.filter((p) => (lightingCats as readonly string[]).includes(p.cat) && p.brand !== 'Lakzen');
 const fan = bySlug('bldc-underlight-fan-6-blade');
 const fanColours = await Promise.all(fan.colours!.map(async (c, i) => ({
   ...c,
@@ -87,6 +88,27 @@ const prices = [
     </figure>
   </section>
 
+  <section class="film" aria-labelledby="film-h">
+    <video muted loop playsinline preload="none" poster="/media/downlight-poster.jpg" aria-hidden="true" data-film="downlight"></video>
+    <h2 class="giant" id="film-h">Inside a<br>Deep COB.</h2>
+    <ul class="film__facts">
+      <li><span class="label">Body</span><p>Die-cast aluminium with a finned heat sink that carries heat away from the chip.</p></li>
+      <li><span class="label">Optic</span><p>The chip sits deep inside the reflector, so the light reaches the room without glare.</p></li>
+      <li><span class="label">Guarantee</span><p>Most Deep COB lights carry a 2 year guarantee.</p></li>
+    </ul>
+  </section>
+
+  <section class="collections" id="collections">
+    <h2 class="mid">Lights in the showroom</h2>
+    <div class="chips" data-chips="#collections">
+      <button class="chip label is-on" data-filter="All" aria-pressed="true">All</button>
+      {lightingCats.filter((c) => lighting.some((p) => p.cat === c)).map((c) => <button class="chip label" data-filter={c} aria-pressed="false">{c}</button>)}
+    </div>
+    <div class="tiles">
+      {lighting.map((p) => <Tile p={p} />)}
+    </div>
+  </section>
+
   <section class="lakzen" id="lakzen" aria-labelledby="lakzen-h">
     <div class="lakzen__head">
       <p class="label">Our own brand</p>
@@ -104,27 +126,6 @@ const prices = [
     </ul>
     <div class="lakzen__tiles">
       {lakzen.map((p) => <Tile p={p} morph={false} />)}
-    </div>
-  </section>
-
-  <section class="film" aria-labelledby="film-h">
-    <video muted loop playsinline preload="none" poster="/media/downlight-poster.jpg" aria-hidden="true" data-film="downlight"></video>
-    <h2 class="giant" id="film-h">Inside a<br>Deep COB.</h2>
-    <ul class="film__facts">
-      <li><span class="label">Body</span><p>Die-cast aluminium with a finned heat sink that carries heat away from the chip.</p></li>
-      <li><span class="label">Optic</span><p>The chip sits deep inside the reflector, so the light reaches the room without glare.</p></li>
-      <li><span class="label">Guarantee</span><p>Most Deep COB lights carry a 2 year guarantee.</p></li>
-    </ul>
-  </section>
-
-  <section class="collections" id="collections">
-    <h2 class="mid">Lights in the showroom</h2>
-    <div class="chips" data-chips="#collections">
-      <button class="chip label is-on" data-filter="All" aria-pressed="true">All</button>
-      {lightingCats.map((c) => <button class="chip label" data-filter={c} aria-pressed="false">{c}</button>)}
-    </div>
-    <div class="tiles">
-      {lighting.map((p) => <Tile p={p} />)}
     </div>
   </section>
 
