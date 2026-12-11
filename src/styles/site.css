@@ -570,3 +570,15 @@ html { scrollbar-gutter: stable; }
   .reviews__track { display: none; }
   .reviews__btn { width: 48px; height: 48px; }
 }
+
+/* reviews, softer: rounded cards on a gentle arc, round controls */
+.review { border-radius: 28px; padding: 30px 30px 24px; overflow: hidden; }
+.review.is-front { box-shadow: 0 30px 80px -20px rgba(243, 236, 220, .28), 0 0 0 1px rgba(243, 236, 220, .4); }
+.review figcaption { border-top: 0; padding-top: 0; }
+.review blockquote { font-size: clamp(16px, 1.25vw, 18px); }
+.review__avatar { width: 44px; height: 44px; }
+.reviews__btn { border-radius: 50%; }
+.reviews__track { height: 3px; border-radius: 3px; }
+.reviews__track i { top: 0; border-radius: 3px; }
+.reviews__score > b { letter-spacing: -.05em; }
+@media (max-width: 900px) { .review { border-radius: 24px; padding: 26px 22px 20px; } }

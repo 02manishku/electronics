@@ -622,7 +622,8 @@ function reviews() {
       const a = Math.abs(d);
       const c = Math.max(-3, Math.min(3, d));
       const fade = narrow ? Math.max(0, 1 - Math.max(0, a - 1) / 0.6) : Math.max(0, 1 - Math.max(0, a - 2) / 0.8);
-      card.style.transform = `translate3d(${d * gap}px, ${Math.min(a, 3) * 10}px, ${-Math.min(a, 3) * 120}px) rotateY(${-c * 9}deg)`;
+      // the row bends down and away on both sides, like the rim of a wheel
+      card.style.transform = `translate3d(${d * gap}px, ${c * c * 16}px, ${-Math.min(a, 3) * 90}px) rotate(${c * 4}deg)`;
       card.style.opacity = String(fade);
       card.style.zIndex = String(100 - Math.round(a * 10));
       card.style.pointerEvents = fade < 0.3 ? 'none' : '';
