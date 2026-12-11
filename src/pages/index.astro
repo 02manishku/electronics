@@ -87,6 +87,26 @@ const prices = [
     </figure>
   </section>
 
+  <section class="lakzen" id="lakzen" aria-labelledby="lakzen-h">
+    <div class="lakzen__head">
+      <p class="label">Our own brand</p>
+      <h2 class="lakzen__word" id="lakzen-h">Lakzen</h2>
+      <div class="lakzen__intro">
+        <p class="lakzen__line">Safe connections. Stronger tomorrows.</p>
+        <p>Lakzen is the house brand of Garg Electricals: LED panels, spot lights, floodlights, and wires and cables, sold from our Budh Vihar showroom at our own price.</p>
+      </div>
+    </div>
+    <ul class="lakzen__facts">
+      <li><b>100%</b><span class="label">Copper in every wire</span></li>
+      <li><b>IS:694</b><span class="label">ISI marked cable</span></li>
+      <li><b>IP66</b><span class="label">Floodlights for rain and dust</span></li>
+      <li><b>2 yr</b><span class="label">Warranty on Lakzen lights</span></li>
+    </ul>
+    <div class="lakzen__tiles">
+      {lakzen.map((p) => <Tile p={p} morph={false} />)}
+    </div>
+  </section>
+
   <section class="film" aria-labelledby="film-h">
     <video muted loop playsinline preload="none" poster="/media/downlight-poster.jpg" aria-hidden="true" data-film="downlight"></video>
     <h2 class="giant" id="film-h">Inside a<br>Deep COB.</h2>
@@ -156,26 +176,6 @@ const prices = [
     </div>
     <div class="band__tiles">
       {band.map((p) => <Tile p={p} morph={false} />)}
-    </div>
-  </section>
-
-  <section class="lakzen" id="lakzen" aria-labelledby="lakzen-h">
-    <div class="lakzen__head">
-      <p class="label">Our own brand</p>
-      <h2 class="lakzen__word" id="lakzen-h">Lakzen</h2>
-      <div class="lakzen__intro">
-        <p class="lakzen__line">Safe connections. Stronger tomorrows.</p>
-        <p>Lakzen is the house brand of Garg Electricals: LED panels, spot lights, floodlights, and wires and cables, sold from our Budh Vihar showroom at our own price.</p>
-      </div>
-    </div>
-    <ul class="lakzen__facts">
-      <li><b>100%</b><span class="label">Copper in every wire</span></li>
-      <li><b>IS:694</b><span class="label">ISI marked cable</span></li>
-      <li><b>IP66</b><span class="label">Floodlights for rain and dust</span></li>
-      <li><b>2 yr</b><span class="label">Warranty on Lakzen lights</span></li>
-    </ul>
-    <div class="lakzen__tiles">
-      {lakzen.map((p) => <Tile p={p} morph={false} />)}
     </div>
   </section>
 
