@@ -25,7 +25,7 @@ const heaterBrands = [...new Set(heaters.map((p) => p.brand).filter(Boolean))];
 
 // Prices as posted on the shop's Instagram reels (December 2026).
 const prices = [
-  { name: 'Orient Deep COB 12W', note: 'Gun black, 3 inch cutout, 2 year guarantee', price: '₹480', href: '/products/deep-cob-12w-gun-black/' },
+  { name: 'Orient Deep COB 12W', note: 'Gun black, 3 inch cutout, 2 year guarantee', price: '₹480', mrp: 1750, sale: 480, href: '/products/deep-cob-12w-gun-black/' },
   { name: 'Double COB 14W', note: 'Metal body, 2 year guarantee', price: '₹675' },
   { name: 'Lakzen Premium COB 15W', note: 'Metal body, 2 year guarantee', price: 'Ask' },
   { name: 'Linear light 10W', note: '5 eye, metal body, 1 year warranty', price: '₹290', href: '/products/linear-10w-5-eye/' },
@@ -33,9 +33,9 @@ const prices = [
   { name: 'Cylinder light 15W', note: 'Surface mounted', price: '₹280' },
   { name: 'Lakzen LED panel 18W', note: 'Round or square, 6 inch cutout, 2 year guarantee', price: '₹150', href: '/products/slim-panel-18w/' },
   { name: 'LED strip, 240 LED', note: '220V, plugs in without a driver', price: '₹450', href: '/products/led-strip-240/' },
-  { name: 'Orient Aeon BLDC fan', note: '5 year warranty', price: '₹4,000' },
+  { name: 'Orient Aeon BLDC fan', note: '5 year warranty', price: '₹4,000', mrp: 6500, sale: 4000 },
   { name: 'Breezalit BLDC fan, 6 blade', note: 'Remote, colour-changing underlight', price: '₹4,500', href: '/products/bldc-underlight-fan-6-blade/' },
-  { name: 'Orient Aeroquiet NEU fan', note: 'Silent fan', price: '₹6,999' },
+  { name: 'Orient Aeroquiet NEU fan', note: 'Silent fan', price: '₹6,999', mrp: 10800, sale: 6999 },
   { name: 'Deep COB 18W, white', note: 'Aluminium body, up to 2350 lumens', price: 'Ask', href: '/products/deep-cob-18w-white/' },
 ];
 ---
@@ -197,6 +197,9 @@ const prices = [
           <b>{r.href ? <a href={r.href}>{r.name}</a> : r.name}</b>
           <b>{r.price}</b>
           <span>{r.note}</span>
+          {r.mrp && (
+            <span class="price__mrp"><s>MRP ₹{r.mrp.toLocaleString('en-IN')}</s> <em>{Math.round((r.mrp - r.sale) / r.mrp * 100)}% off</em></span>
+          )}
         </div>
       ))}
     </div>

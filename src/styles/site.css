@@ -553,3 +553,10 @@ html { scrollbar-gutter: stable; }
   .review { transform: translateX(calc(var(--d) * 86%)) translateY(calc(var(--a) * 18px)) rotate(calc(var(--d) * 5deg)) scale(calc(1 - var(--a) * .05)); padding: 22px 20px 18px; }
   .reviews__stage { height: 380px; }
 }
+
+/* price list: the maker's MRP and the saving, under the shop's price */
+.price .price__mrp { grid-column: 2; grid-row: 2; justify-self: end; color: var(--dim); font-size: 13px; white-space: nowrap; }
+.price .price__mrp em { font-style: normal; font-weight: 700; color: #0a7a3d; margin-left: 4px; }
+.price > span:nth-of-type(1) { grid-column: 1; color: var(--dim); }
+.price > span.price__mrp { grid-column: 2; grid-row: 2; }
+.price > b:nth-of-type(2) { justify-self: end; }
