@@ -359,7 +359,7 @@ main { position: relative; z-index: 1; background: var(--bg); }
 .footer__legal { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: clamp(18px, 2vw, 30px); padding-top: 14px; border-top: 1px solid rgba(243, 236, 220, .22); }
 .footer__legal span { opacity: .55; }
 .footer__legal a { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .35s; padding-bottom: 2px; }
-@media (min-width: 901px) and (min-height: 760px) { .footer { position: sticky; bottom: 0; z-index: 0; } }
+@media (min-width: 901px) and (min-height: 760px) { .footer { position: sticky; bottom: var(--footer-below, 0px); z-index: 0; } }
 
 @media (max-width: 900px) {
   .row__add { top: 12px; min-height: 34px; padding: 0 12px; }

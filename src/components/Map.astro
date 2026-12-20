@@ -2,10 +2,10 @@
 /* The shop's own pin on a live Google map: drag and zoom it, or open it in Google Maps. It loads
    only when it is about to come on screen. */
 import { shop } from '../data/products';
-interface Props { class?: string }
-const { class: extra } = Astro.props;
+interface Props { class?: string; wait?: boolean }
+const { class: extra, wait = false } = Astro.props;   // wait: the script starts it near the foot of the page
 ---
 <div class:list={['map', extra]}>
-  <iframe src={shop.mapEmbed} title="Map showing the Garg Electricals showroom in Budh Vihar, Delhi" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+  <iframe src={wait ? undefined : shop.mapEmbed} data-map={wait ? shop.mapEmbed : undefined} title="Map showing the Garg Electricals showroom in Budh Vihar, Delhi" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
   <a class="map__open label" href={shop.maps} target="_blank" rel="noopener">View location <span aria-hidden="true">↗</span></a>
 </div>

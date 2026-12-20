@@ -1044,6 +1044,31 @@ function dock() {
 
 /* The footer name, torn by the cursor (see tear.js). Mounted before motion() so the letter
    reveal knows to stand aside. */
+function footerFit() {
+  const footer = document.querySelector('.footer');
+  const main = document.querySelector('main');
+  if (!footer || !main) return;
+  // the footer lies still behind the page; one taller than the screen rests lower by the difference,
+  // so its top shows first and the rest scrolls up
+  const fit = () => {
+    const bar = document.querySelector('[data-nav]')?.offsetHeight || 0;
+    footer.style.setProperty('--footer-below', `${Math.min(0, innerHeight - bar - footer.offsetHeight)}px`);
+  };
+  const ro = new ResizeObserver(fit);
+  ro.observe(footer);
+  addEventListener('resize', fit);
+  fit();
+  // its map counts as on screen from the start, being behind the page: wait for the page's end
+  const map = footer.querySelector('iframe[data-map]');
+  const near = () => {
+    if (!map || main.getBoundingClientRect().bottom > innerHeight * 2) return;
+    map.src = map.dataset.map;
+    removeEventListener('scroll', near);
+  };
+  if (map) { addEventListener('scroll', near, { passive: true }); near(); }
+  cleanups.push(() => { ro.disconnect(); removeEventListener('resize', fit); removeEventListener('scroll', near); });
+}
+
 function footerTear() {
   const word = document.querySelector('.footer__word');
   if (!word) return;
@@ -1051,6 +1076,7 @@ function footerTear() {
 }
 
 function start() {
+  footerFit();
   footerTear();
   nav();
   stageSwap();
