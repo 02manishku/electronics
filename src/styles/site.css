@@ -664,3 +664,32 @@ html.cart-open, html.menu-open { overflow: hidden; }
 @media (max-width: 900px) { .map__open { display: none; } }
 
 @media (max-width: 900px) { .visit__map { min-height: 380px; } .visit__map iframe { height: 100%; } }
+
+/* ── the map while it loads, and edge to edge on phones ── */
+.map { overflow: hidden; }
+.map__wait { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(255, 255, 255, .5); }
+.map iframe { position: relative; }
+.visit__map iframe { position: absolute; }
+@media (max-width: 900px) {
+  .visit__map { margin: 8px calc(var(--pad) * -1) 0; min-height: min(116vw, 460px); }
+  .visit { padding-bottom: 0; }
+}
+/* ── fingers: every link and button at least 40px tall ── */
+@media (max-width: 900px) {
+  .nav__logo { padding: 10px 0; }
+  .row__add { min-height: 40px; }
+  .crumbs a { display: inline-block; padding: 12px 0; margin: -12px 0; }
+  .footer__cols li a { padding: 10px 0; }
+  .footer__cols li + li { margin-top: 0; }
+  .price b a { display: inline-block; padding: 10px 0; margin: -10px 0; }
+  .reviews__more { padding: 14px 0; }
+  .pdp__place a, .sheet__map { display: inline-block; padding: 10px 0; }
+}
+@media (max-width: 345px) { .nav { gap: 8px; } .nav__logo { font-size: 14.5px; } .nav__toggle, .nav__cta { padding: 0 8px; } .find__toggle { width: 38px; } }
+
+/* on a tile the saving is already on the picture */
+.price-tag--tile .price-tag__off { display: none; }
+@media (max-width: 900px) {
+  .footer__legal a { display: inline-block; padding: 12px 0; margin: -12px 0; }
+  .visit__grid a[href^="tel"] { display: inline-block; padding: 9px 0; margin: -9px 0; }
+}

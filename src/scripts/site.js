@@ -349,7 +349,7 @@ function motion() {
     /* the footer comes up from under the page: its lines rise, the name arrives letter by letter */
     const word = document.querySelector('[data-letters]');
     if (word) {
-      const beads = word.classList.contains('is-tear');
+      const beads = tears();
       if (!beads && !word.dataset.split) {
         const text = word.textContent;
         word.textContent = '';
@@ -1042,8 +1042,7 @@ function dock() {
   set();
 }
 
-/* The footer name, torn by the cursor (see tear.js). Mounted before motion() so the letter
-   reveal knows to stand aside. */
+/* The footer lies behind the page on larger screens (see .footer). */
 function footerFit() {
   const footer = document.querySelector('.footer');
   const main = document.querySelector('main');
@@ -1069,31 +1068,50 @@ function footerFit() {
   cleanups.push(() => { ro.disconnect(); removeEventListener('resize', fit); removeEventListener('scroll', near); });
 }
 
+/* The footer name, torn by the cursor (see tear.js). It runs only while the end of the page is near:
+   the footer lies behind the page, so it would otherwise count as on screen all along. */
+const tears = () => 'WebGL2RenderingContext' in window;
 function footerTear() {
   const word = document.querySelector('.footer__word');
-  if (!word) return;
-  cleanups.push(mountTear(word, { reduced }));
+  const main = document.querySelector('main');
+  if (!word || !main || !tears()) return;
+  let off = null;
+  const set = () => {
+    const near = main.getBoundingClientRect().bottom < innerHeight * 1.6;
+    if (near && !off) off = mountTear(word, { reduced });
+    else if (!near && off) { off(); off = null; }
+  };
+  addEventListener('scroll', set, { passive: true });
+  set();
+  cleanups.push(() => { removeEventListener('scroll', set); if (off) off(); });
 }
 
+let round = 0;
 function start() {
-  footerFit();
-  footerTear();
+  const mine = round += 1;
   nav();
   stageSwap();
   chips();
   motion();
-  menu();
-  film();
-  dock();
   cart();
-  search();
+  menu();
   places();
-  swatches();
-  versions();
-  reviews();
+  // the rest a moment later, so a tap or a scroll is never kept waiting by it
+  setTimeout(() => {
+    if (mine !== round) return;
+    footerFit();
+    film();
+    dock();
+    search();
+    swatches();
+    versions();
+    reviews();
+    footerTear();
+  }, 0);
 }
 
 function stop() {
+  round += 1;
   if (disarm) { disarm(); disarm = null; }
   cleanups.splice(0).forEach((fn) => fn());
   if (ctx) { ctx.revert(); ctx = null; }

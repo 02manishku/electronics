@@ -28,7 +28,7 @@ const g = `<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M
   <div class="reviews__stage" data-reviews-stage tabindex="0" aria-roledescription="carousel" aria-label="Customer reviews. Drag, or use the arrow keys to move.">
     {data.reviews.map((r, i) => (
       <figure class="review" data-review={i} aria-roledescription="slide" aria-label={`${i + 1} of ${n}`}>
-        <span class="stars stars--small" aria-label={`${r.stars} out of 5 stars`}>{stars(r.stars).map((on) => <i class:list={[{ on }]}></i>)}</span>
+        <span class="stars stars--small" role="img" aria-label={`${r.stars} out of 5 stars`}>{stars(r.stars).map((on) => <i class:list={[{ on }]}></i>)}</span>
         <blockquote>{r.text}</blockquote>
         <figcaption>
           <span class="review__avatar" aria-hidden="true">{r.name.trim()[0]}</span>

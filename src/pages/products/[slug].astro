@@ -49,7 +49,7 @@ const jsonld = {
 ---
 <Base
   title={`${named} | Garg Electricals, Delhi`}
-  description={`${p.short}. ${p.price && !p.online ? `${rupees(p.price)} at` : 'Available at'} the Garg Electricals showroom, Budh Vihar, Delhi.`}
+  description={`${named}. ${p.short}. ${p.price && !p.online ? `${rupees(p.price)} at` : 'Available at'} the Garg Electricals showroom, Budh Vihar, Delhi.`}
   image={og.src}
   canonicalPath={`/products/${p.slug}/`}
   jsonld={jsonld}
@@ -111,7 +111,7 @@ const jsonld = {
           </div>
           <button class="btn btn--fill label" type="button" data-add-many>Add to order list</button>
         </div>
-        <a class="btn label" href={orderLink(named, pageUrl)} data-ask={full}>Ask about this on WhatsApp</a>
+        <a class="btn label" href={orderLink(named, pageUrl)} target="_blank" rel="noopener" data-ask={full}>Ask about this on WhatsApp</a>
         {p.reel && <a class="btn label" href={p.reel} target="_blank" rel="noopener">Watch the reel on Instagram</a>}
       </div>
       <p class="pdp__place">See it at the showroom: {shop.street}, {shop.city}. <a href={shop.maps} target="_blank" rel="noopener">View location</a></p>

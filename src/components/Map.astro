@@ -6,6 +6,7 @@ interface Props { class?: string; wait?: boolean }
 const { class: extra, wait = false } = Astro.props;   // wait: the script starts it near the foot of the page
 ---
 <div class:list={['map', extra]}>
+  <p class="map__wait label" aria-hidden="true">Loading the map</p>
   <iframe src={wait ? undefined : shop.mapEmbed} data-map={wait ? shop.mapEmbed : undefined} title="Map showing the Garg Electricals showroom in Budh Vihar, Delhi" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
   <a class="map__open label" href={shop.maps} target="_blank" rel="noopener">View location <span aria-hidden="true">↗</span></a>
 </div>
