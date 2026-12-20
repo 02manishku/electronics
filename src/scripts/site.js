@@ -163,6 +163,11 @@ function chips() {
         const on = c.dataset.filter === cat;
         c.classList.toggle('is-on', on);
         c.setAttribute('aria-pressed', String(on));
+        if (on) {   // on a phone the row scrolls sideways: bring the chosen one into it
+          const row = group.getBoundingClientRect();
+          const chip = c.getBoundingClientRect();
+          group.scrollTo({ left: group.scrollLeft + chip.left - row.left - (row.width - chip.width) / 2, behavior: animate && !reduced ? 'smooth' : 'auto' });
+        }
       });
       const show = tiles.filter((t) => cat === 'All' || t.dataset.cat === cat);
       tiles.forEach((t) => { t.hidden = !show.includes(t); });
@@ -228,7 +233,11 @@ function motion() {
     ScrollTrigger.batch('.tile', {
       start: 'top 94%',
       once: true,
-      onEnter: (els) => gsap.to(els, { clipPath: 'inset(0% 0% 0% 0%)', y: 0, duration: 1.2, ease: EASE, stagger: 0.09, overwrite: true }),
+      onEnter: (els) => {
+        // tiles a filter has hidden take no turn, or the ones on show would wait behind them
+        gsap.set(els.filter((t) => t.hidden), { clipPath: 'inset(0% 0% 0% 0%)', y: 0 });
+        gsap.to(els.filter((t) => !t.hidden), { clipPath: 'inset(0% 0% 0% 0%)', y: 0, duration: 1.2, ease: EASE, stagger: 0.09, overwrite: true });
+      },
     });
 
     /* the big product tile opens like a shutter and its picture settles */
@@ -418,6 +427,7 @@ function search() {
       t.hidden = !on; if (on) n += 1;
     });
     page.querySelector('[data-filter="All"]')?.classList.remove('is-on');
+    ScrollTrigger.refresh();   // the tiles left have moved up
     page.querySelector('.page__intro').textContent = n ? `${n} product${n === 1 ? '' : 's'} for “${q}”. Tap All to see everything.` : `Nothing found for “${q}”. Tap All to see every product, or ask us on WhatsApp.`;
   }
 }
@@ -510,7 +520,7 @@ function cart() {
       const it = bySlug.get(slug);
       n += 1;
       if (it.price) sum += it.price * qty;
-      lines.push(`${n}. ${it.name} x ${qty}${it.price ? ` (${inr(it.price)} each${it.online ? ' online, please tell me your rate' : ''})` : ' (price on request)'}`);
+      lines.push(`${n}. ${it.name} x ${qty}${it.price ? ` (${inr(it.price)} each${it.online ? `${it.approx ? ' approx.' : ' online'}, please tell me your rate` : ''})` : ' (price on request)'}`);
       if (it.url) lines.push(it.url);
     });
     if (sum) lines.push('', `Indicative total: ${inr(sum)}`);
@@ -541,7 +551,7 @@ function cart() {
       const img = make('img');
       img.src = it.thumb; img.alt = ''; img.width = 72; img.height = 72;
       const text = make('div');
-      text.append(make('h3', '', it.name), make('p', '', it.price ? `${inr(it.price)} each${it.online ? ' (online price)' : ''}` : 'Price on request'));
+      text.append(make('h3', '', it.name), make('p', '', it.price ? `${inr(it.price)} each${it.online ? (it.approx ? ' (approx. price)' : ' (online price)') : ''}` : 'Price on request'));
       const qtyBox = make('div', 'qty');
       qtyBox.setAttribute('role', 'group');
       qtyBox.setAttribute('aria-label', `Quantity of ${it.name}`);

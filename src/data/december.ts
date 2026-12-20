@@ -1,7 +1,7 @@
 /* What the shop sent on the afternoon of 20 December 2026 (kept in "new changes/raghav-20dec-2").
    `price` is the shop's own price from that message. `mrp` and the specs are from each maker's own page, named in
-   `mrpSource`. The lights are from the shop's Drive folder, which gives no prices; their watts are read off the
-   labels in the photographs, and left out where no label could be read. */
+   `mrpSource`. The lights are from the shop's Drive folder, which gives no prices: see `rates` at the foot. Their
+   watts are read off the labels in the photographs, and left out where no label could be read. */
 import type { ImageMetadata } from 'astro';
 import type { Product, Colour } from './products';
 
@@ -221,10 +221,10 @@ const wall = (slug: string, name: string, pic: string, short: string, body: stri
 
 const lights: Product[] = [
   light({
-    slug: 'lakzen-deep-cob-spot', brand: 'Lakzen', name: 'Deep COB spot light', cat: 'Recessed',
+    slug: 'lakzen-deep-cob-spot', brand: 'Lakzen', name: 'Metal deep COB light 15W', cat: 'Recessed',
     short: 'Deep-set COB with a finned heat sink, six finishes',
-    body: ['A recessed COB spot light. The chip sits deep behind a lens, which cuts glare, and a finned heat sink keeps it cool.', 'Spring clips hold it in the cutout. Tell us the watts you need and we will share the price.'],
-    specs: [['Light', 'COB'], ['Body', 'Finned heat sink'], ['Mount', 'Recessed'], ['Finishes', '6']],
+    body: ['A 15W recessed COB light with a metal body. The chip sits deep behind a lens, which cuts glare, and a finned heat sink keeps it cool.', 'Spring clips hold it in the cutout. 2 year guarantee.'],
+    specs: [['Watts', '15W'], ['Light', 'COB'], ['Body', 'Metal, finned'], ['Mount', 'Recessed'], ['Guarantee', '2 years']],
     list: [['black-rose-gold', 'Black and rose gold', '#b06a44', 'deepcob-blackrose'], ['white-rose-gold', 'White and rose gold', '#e0b08e', 'deepcob-whiterose'], ['black-gun-black', 'Black and gun black', '#2b2c30', 'deepcob-blackgun'], ['black', 'Black', '#121314', 'deepcob-black'], ['black-chrome', 'Black and smoked chrome', '#6c6e70', 'deepcob-chrome'], ['white', 'White', '#f6f5f2', 'deepcob-white']],
   }),
   light({
@@ -254,11 +254,16 @@ const lights: Product[] = [
     specs: [['Watts', '3W'], ['Light', 'COB, warm white'], ['Model', 'HP55/3'], ['Mount', 'Recessed']],
   }),
   light({
-    slug: 'mini-cob-spot-light', name: 'Mini COB spot light', cat: 'Recessed',
+    slug: 'mini-cob-spot-light', name: 'Mini COB spot light 2W, white', cat: 'Recessed', pic: 'mini-cob-white',
     short: 'Small round spot for cabinets and shelves',
-    body: ['A small round COB spot light for cabinets, shelves and display units. The two finishes have slightly different lenses.'],
-    specs: [['Light', 'COB'], ['Shape', 'Round'], ['Mount', 'Recessed']],
-    list: [['black-rose-gold', 'Black and rose gold', '#a55a3c', 'mini-cob-blackrose'], ['white', 'White', '#f5f5f3', 'mini-cob-white']],
+    body: ['A small round 2W COB spot light for cabinets, shelves and display units.'],
+    specs: [['Watts', '2W'], ['Light', 'COB'], ['Shape', 'Round'], ['Mount', 'Recessed']],
+  }),
+  light({
+    slug: 'mini-cob-spot-rose-gold', name: 'Mini COB spot light, rose gold', cat: 'Recessed', pic: 'mini-cob-blackrose',
+    short: 'Small black spot with a rose gold reflector',
+    body: ['A small round COB spot light with a black body and a rose gold reflector, for cabinets, shelves and niches.'],
+    specs: [['Light', 'COB'], ['Reflector', 'Rose gold'], ['Shape', 'Round'], ['Mount', 'Recessed']],
   }),
   light({
     slug: 'hope-jupiter-cob-30w', brand: 'Hope', name: 'Jupiter COB downlight 30W', cat: 'Recessed', pic: 'hope-jupiter-30w',
@@ -267,10 +272,10 @@ const lights: Product[] = [
     specs: [['Watts', '30W'], ['Light', 'COB'], ['Size', '160 mm'], ['Model', 'HP435/30'], ['Mount', 'Recessed']],
   }),
   light({
-    slug: 'hope-deep-panel-finned', brand: 'Hope', name: 'Deep recessed panel', cat: 'Recessed',
+    slug: 'hope-deep-panel-finned', brand: 'Hope', name: 'Deep recessed panel 18W', cat: 'Recessed',
     short: 'Soft round light set deep in a finned body',
-    body: ['A round recessed light with a soft diffuser set deep inside the rim, which cuts glare from the side. It has a finned heat sink and a separate Hope driver.'],
-    specs: [['Shape', 'Round'], ['Body', 'Finned heat sink'], ['Driver', 'Separate'], ['Mount', 'Recessed']],
+    body: ['An 18W round recessed light with a soft diffuser set deep inside the rim, which cuts glare from the side. It has a finned heat sink and a separate Hope driver.'],
+    specs: [['Watts', '18W'], ['Shape', 'Round'], ['Body', 'Metal, finned'], ['Driver', 'Separate'], ['Guarantee', '2 years']],
     list: [['black', 'Black', '#17181b', 'hopepanel-black'], ['white', 'White', '#f6f6f4', 'hopepanel-white']],
   }),
   adjustable(16, 'round', [['Light', 'Cool, warm and natural white']]),
@@ -303,10 +308,10 @@ const lights: Product[] = [
     alt: 'Egg-shaped surface light in brushed titanium grey',
   }),
   light({
-    slug: 'track-light', name: 'Track light', cat: 'Track & Spot',
+    slug: 'track-light', brand: 'Lakzen', name: 'Track light 30W', cat: 'Track & Spot',
     short: 'Cylinder head for a ceiling track, turns and tilts',
-    body: ['A cylinder spot light that clips into a ceiling track. The head turns 350° and tilts 90°, so it can be aimed at a wall, a shelf or a display.'],
-    specs: [['Turn', '350°'], ['Tilt', '90°'], ['Mount', 'Ceiling track']],
+    body: ['A 30W cylinder spot light that clips into a ceiling track. The head turns 350° and tilts 90°, so it can be aimed at a wall, a shelf or a display.', '2 year guarantee.'],
+    specs: [['Watts', '30W'], ['Guarantee', '2 years'], ['Turn', '350°'], ['Tilt', '90°'], ['Mount', 'Ceiling track']],
     list: [['black', 'Black', '#17181a', 'track-black'], ['white', 'White', '#f4f4f2', 'track-white']],
   }),
   light({
@@ -357,4 +362,53 @@ const lights: Product[] = [
   }),
 ];
 
-export const december: Product[] = [...fans, ...chimneys, ...lights];
+/* ── What the lights cost ──
+   `posted` is the shop's own price, from its Instagram posts (the reel shows the same light).
+   `approx` is not the shop's price: it is the middle of what similar single lights sold for on Flipkart on
+   20 December 2026, or the shop's price for its closest sibling. It shows as "Approx. price". Replace either
+   with the shop's word when it comes. The neon rope has none: its length is not known. */
+const posted: Record<string, [price: number, where: string]> = {
+  'lakzen-deep-cob-spot': [250, 'Dgt4PmEBoBH, 15W metal COB'],
+  'lakzen-adjustable-panel-16w-round': [200, 'DWJ7zZukz85, 16W adjustable panel'],
+  'lakzen-adjustable-panel-18w-square': [200, 'Da2Fho3BYYF, 18W adjustable panel'],
+  'lakzen-cylinder-light-15w': [270, 'DgT57BLBdeC, 15W cylinder'],
+  'lakzen-cylinder-light-20w': [430, 'DaLKYhvhcpP, 20W cylinder'],
+  'hope-candy-cob-spot-3w': [130, 'DhHj2_-ouqI, premium 3W spot'],
+  'mini-cob-spot-light': [40, 'DX37PsOhXP9, 2W spot'],
+  'hope-jupiter-cob-30w': [700, 'DXl5JaSAQQN, 30W COB'],
+  'hope-deep-panel-finned': [350, 'DeZOid7BlN8, 18W metal deep panel'],
+  'track-light': [600, 'DeLv9llBtUe, 30W track light'],
+  'step-light': [250, 'DWt8_-fgRXU, foot light'],
+};
+const approx: Record<string, [price: number, why: string]> = {
+  'lakzen-adjustable-panel-24w-round': [320, "the shop's 24W trimless surface light"],
+  'ribbed-deep-cob-spot': [590, '12W deep COB, ₹571 to ₹630'],
+  'deep-spot-light-white': [250, "the shop's 12W deep COB, DXFHeIAAQvW"],
+  'hope-cob-downlight-3w': [200, '3W COB downlights, ₹143 to ₹294'],
+  'mini-cob-spot-rose-gold': [130, "the shop's 3W metal spot"],
+  'framed-surface-panel-round': [470, '18W surface panels, ₹300 to ₹759'],
+  'framed-surface-panel-square': [470, '18W surface panels, ₹300 to ₹759'],
+  'egg-surface-cob-light': [580, '10 to 15W surface COB, ₹414 to ₹799'],
+  'ribbed-track-light': [600, "the shop's 30W track light"],
+  'hope-surface-spot-white': [920, '20W adjustable surface spots, ₹873 to ₹996'],
+  'ribbed-surface-spot': [920, '20W adjustable surface spots, ₹873 to ₹996'],
+  'up-down-wall-light': [260, '2 way wall lights, ₹149 to ₹464'],
+  'four-beam-wall-light': [320, '4 beam wall lights, ₹285 to ₹385'],
+  'six-beam-wall-light': [370, '6 beam wall lights, ₹182 to ₹606'],
+  'eight-beam-wall-light': [450, '8 beam wall lights, ₹336 to ₹529'],
+  'four-way-cube-wall-light': [200, "4 way wall lights, ₹151 to ₹308; the shop's start at ₹199"],
+  'star-wall-light': [200, "the shop's IP66 wall lights start at ₹199, DWZPTa0gTbN"],
+  'globe-wall-light': [550, 'globe wall lights, ₹404 to ₹863'],
+  'oval-wall-light': [500, 'LED wall lamps, ₹330 to ₹654'],
+  'hope-wall-arm-light-w903': [460, 'outdoor wall and gate lights, ₹348 to ₹577'],
+};
+const priced = lights.map((p): Product => {
+  if (posted[p.slug]) return { ...p, price: posted[p.slug][0] };
+  if (approx[p.slug]) return { ...p, price: approx[p.slug][0], online: true, approx: true };
+  return p;
+});
+for (const slug of [...Object.keys(posted), ...Object.keys(approx)]) {
+  if (!lights.some((p) => p.slug === slug)) throw new Error(`A price for an unknown light "${slug}"`);
+}
+
+export const december: Product[] = [...fans, ...chimneys, ...priced];

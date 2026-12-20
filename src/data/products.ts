@@ -64,6 +64,8 @@ export interface Product {
   mrp?: number;
   /** `price` is what the model sells for online, not yet the shop's own rate; shown as such */
   online?: boolean;
+  /** With `online`: the price is the middle of what similar products sell for, not this exact one */
+  approx?: boolean;
   /** Where the MRP was read, so it can be checked */
   mrpSource?: string;
   image: ImageMetadata;
@@ -114,6 +116,7 @@ const first: Product[] = [
       'Aluminium body with a finned heat sink.',
     ],
     specs: [['Watts', '18W'], ['Lumens', 'Up to 2350'], ['Body', 'Aluminium'], ['Trim', 'White']],
+    price: 670, online: true, approx: true,   // 18W deep COB lights on Flipkart, 617 to 730 rupees
     image: deepWhite, alt: 'White deep COB downlight with silver reflector',
   },
   {
@@ -137,6 +140,7 @@ const first: Product[] = [
       'Five finishes. 2 year guarantee.',
     ],
     specs: [['Watts', '9W'], ['Cutout', '3 inch'], ['Finishes', '5'], ['Guarantee', '2 years']],
+    price: 110,   // the shop's reel Dg36tDBBxt7
     image: hexa, alt: 'Lakzen Hexa spot light, white with a gold reflector',
     colours: [
       { id: 'white-gold', name: 'White and gold', swatch: '#c99a3f', image: hexa, alt: 'Lakzen Hexa spot light, white with a gold reflector' },
@@ -155,6 +159,7 @@ const first: Product[] = [
       'Black body with a rose gold reflector.',
     ],
     specs: [['Watts', '20W'], ['Mount', 'Surface'], ['Head', 'Adjustable'], ['Reflector', 'Rose gold']],
+    price: 890, online: true, approx: true,   // adjustable surface cylinders on Flipkart, 869 to 929 rupees
     image: tilt, alt: 'Adjustable black surface spotlight with rose gold reflector',
   },
   {
@@ -318,20 +323,22 @@ const first: Product[] = [
     image: gHavells, alt: 'Havells vertical storage geyser engineered for hard water',
   },
   {
-    slug: 'ecolink-digital-geyser-vertical', brand: 'EcoLink', name: 'Digital geyser, vertical',
+    slug: 'ecolink-digital-geyser-vertical', brand: 'EcoLink', name: 'ThermoVault geyser, 15 L',
     cat: 'Water heaters',
-    short: 'Vertical storage geyser with a touch panel',
-    body: ['A vertical storage water heater with a digital touch panel.'],
-    specs: [['Type', 'Storage'], ['Control', 'Digital touch']],
-    image: gEcoV, alt: 'Ecolink vertical digital storage geyser',
+    short: '15 litre vertical geyser with a digital touch panel',
+    body: ['A 15 litre storage water heater with a digital temperature display and touch control. The glass-lined tank has a 10 year warranty.'],
+    specs: [['Capacity', '15 L'], ['Control', 'Digital touch'], ['Tank', 'Glass-lined'], ['Tank warranty', '10 years']],
+    price: 7500, mrp: 14999, mrpSource: 'MRP ecolinklighting.in, ThermoVault 15 L; price the shop\'s reel Df86KzHBhK1',
+    image: gEcoV, alt: 'EcoLink ThermoVault vertical storage geyser',
   },
   {
-    slug: 'ecolink-digital-geyser-square', brand: 'EcoLink', name: 'Digital geyser, square',
+    slug: 'ecolink-digital-geyser-square', brand: 'EcoLink', name: 'ThermoQuad geyser, 15 L',
     cat: 'Water heaters',
-    short: 'Square storage geyser with a touch panel',
-    body: ['A square storage water heater with a digital touch panel.'],
-    specs: [['Type', 'Storage'], ['Control', 'Digital touch']],
-    image: gEcoH, alt: 'Ecolink square digital storage geyser',
+    short: '15 litre square geyser with a digital touch panel',
+    body: ['A 15 litre square storage water heater with a digital temperature display and touch control.'],
+    specs: [['Capacity', '15 L'], ['Control', 'Digital touch'], ['Type', 'Storage']],
+    mrp: 18999, price: 10760, online: true, mrpSource: 'ecolinklighting.in, ThermoQuad 15 L',
+    image: gEcoH, alt: 'EcoLink ThermoQuad square storage geyser',
   },
   {
     slug: 'rs-shirley-storage-geyser', brand: 'RS Shirley', name: 'Storage geyser',

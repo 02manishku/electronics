@@ -117,7 +117,7 @@ const jsonld = {
       <p class="pdp__place">See it at the showroom: {shop.street}, {shop.city}. <a href={shop.maps} target="_blank" rel="noopener">View location</a></p>
       <p class="pdp__note">
         {p.reference ? 'The picture shows the type of product; ask us for a photo of the exact one. ' : ''}
-        {p.price ? (p.online ? 'This is what the model sells for online; our own rate may differ. ' : 'Our price, per piece. ') : ''}
+        {p.price ? (p.approx ? 'This is about what similar products sell for; our own rate may differ. ' : p.online ? 'This is what the model sells for online; our own rate may differ. ' : 'Our price, per piece. ') : ''}
         {p.mrp && !p.price ? `MRP as listed by ${p.brand ?? 'the maker'} for the model shown. ` : ''}
         Rates change with stock and quantity. Ask for the bulk rate.
       </p>
