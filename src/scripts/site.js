@@ -14,10 +14,9 @@ let ctx = null;
 let tick = null;
 const cleanups = [];
 
-/* First visit: the room is dark and its lights come on one by one, far to near, until the whole
-   photograph is lit. A canvas of darkness lies over the hero picture; each lamp punches a soft hole
-   in it at its own place in the photograph, then the darkness clears. A tap, a key or a scroll
-   hurries it along. */
+/* The Lakzen room is dark until it is scrolled to; then its lights come on one by one, far to near,
+   until the whole photograph is lit. A canvas of darkness lies over the picture; each lamp punches a
+   soft hole in it at its own place in the photograph, then the darkness clears. */
 const LAMPS = [
   // x, y: the lamp in the photograph (0 to 1); r: its size; px, py: where its pool of light falls, in r
   { x: 0.418, y: 0.460, r: 0.050, px: 1.55, py: 1.5 },
@@ -31,8 +30,6 @@ const LAMPS = [
 ];
 
 function lightsOn(hero, img, words) {
-  const root = document.documentElement;
-
   const veil = document.createElement('canvas');
   veil.className = 'hero__veil';
   veil.setAttribute('aria-hidden', 'true');
@@ -88,18 +85,12 @@ function lightsOn(hero, img, words) {
     });
   };
 
-  const hurry = () => tl.timeScale(6);
-  const events = ['pointerdown', 'keydown', 'wheel', 'touchmove'];
   const onResize = () => { fit(); draw(); };
   let finished = false;
   const finish = () => {
     if (finished) return;
     finished = true;
     veil.remove();
-    root.classList.remove('intro');
-    root.style.overflow = '';
-    if (lenis) lenis.start();
-    events.forEach((name) => removeEventListener(name, hurry));
     removeEventListener('resize', onResize);
   };
 
@@ -115,22 +106,42 @@ function lightsOn(hero, img, words) {
   const lit = 0.35 + LAMPS.length * 0.17;
   tl.to(flood, { v: 1, duration: 1.4, ease: 'power2.inOut' }, lit)
     .from(words, { yPercent: 112, duration: 1.25, ease: EASE, stagger: 0.09 }, lit + 0.15)
-    .from('.nav > *', { y: -14, opacity: 0, duration: 0.8, ease: EASE, stagger: 0.06 }, lit + 0.45)
-    .from('.hero__foot > *', { y: 26, opacity: 0, duration: 1, ease: EASE, stagger: 0.1 }, lit + 0.6);
-  veil.introTimeline = tl;
+    .from(hero.querySelectorAll('.lights__foot > *'), { y: 26, opacity: 0, duration: 1, ease: EASE, stagger: 0.1 }, lit + 0.5);
 
-  root.style.overflow = 'hidden';
-  if (lenis) lenis.stop();
   fit();
   draw();
-  events.forEach((name) => addEventListener(name, hurry, { passive: true }));
   addEventListener('resize', onResize);
-  cleanups.push(() => { tl.kill(); finish(); });
 
   let started = false;
-  const go = () => { if (started) return; started = true; fit(); draw(); tl.play(); };
-  if (img.complete && img.naturalWidth) go();
-  else { img.addEventListener('load', go, { once: true }); setTimeout(go, 1500); }
+  const play = () => { if (started) return; started = true; fit(); draw(); tl.play(); };
+  const trigger = ScrollTrigger.create({
+    trigger: hero,
+    start: 'top 45%',
+    once: true,
+    onEnter: () => {
+      if (img.complete && img.naturalWidth) play();
+      else { img.addEventListener('load', play, { once: true }); setTimeout(play, 1500); }
+    },
+  });
+  // back to how it was, ready to be armed again
+  return () => { trigger.kill(); tl.progress(1).kill(); finish(); };
+}
+
+/* The first screen: the film settles and the headline rises word by word. */
+function entrance(hero, words) {
+  return gsap.timeline({ defaults: { ease: EASE } })
+    .fromTo(hero.querySelector('.hero__film'), { scale: 1.14 }, { scale: 1, duration: 2.4, ease: 'power3.out' }, 0)
+    .fromTo(words, { yPercent: 112 }, { yPercent: 0, duration: 1.3, stagger: 0.09 }, 0.25)
+    .fromTo(hero.querySelectorAll('.hero__foot > *'), { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 1, stagger: 0.1 }, 0.75)
+    .fromTo('.nav > *', { y: -14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, stagger: 0.06, clearProps: 'transform' }, 0.5);
+}
+
+let disarm = null;
+function armLights() {
+  const room = document.querySelector('[data-lights]');
+  if (!room) return;
+  if (disarm) disarm();
+  disarm = lightsOn(room, room.querySelector('img'), splitWords(room.querySelector('h2')));
 }
 
 /* Wrap each word of a heading in a mask, so it can rise into place. */
@@ -173,20 +184,19 @@ function nav() {
   cleanups.push(() => { removeEventListener('scroll', set); removeEventListener('resize', set); });
   set();
 
-  // on the home page the logo goes back to the top and switches the lights on again
+  // on the home page the logo goes back to the top and plays the first screen again; the Lakzen
+  // lights are set to come on again too
   const logo = document.querySelector('.nav__logo');
   const hero = document.querySelector('.hero');
   if (logo && hero && !reduced) {
+    let play = null;
     logo.addEventListener('click', (e) => {
       e.preventDefault();
-      if (document.querySelector('.hero__veil')) return;
       if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
       scrollTo(0, 0);
-      const words = hero.querySelectorAll('h1 .w > span');
-      gsap.killTweensOf([words, '.hero__foot > *', '.nav > *']);
-      gsap.set(words, { yPercent: 0 });
-      gsap.set('.hero__foot > *, .nav > *', { y: 0, opacity: 1 });
-      lightsOn(hero, hero.querySelector('img'), words);
+      if (play) play.kill();
+      play = entrance(hero, splitWords(hero.querySelector('h1')));
+      armLights();
     });
   }
 }
@@ -282,22 +292,13 @@ function motion() {
   gsap.ticker.lagSmoothing(0);
 
   ctx = gsap.context(() => {
-    /* first screen: the photograph settles, the headline rises word by word */
     const hero = document.querySelector('.hero');
     if (hero) {
-      const words = splitWords(hero.querySelector('h1'));
-      const picture = hero.querySelector('img');
-      if (document.documentElement.classList.contains('intro')) lightsOn(hero, picture, words);
-      else {
-        gsap.timeline({ defaults: { ease: EASE } })
-          .fromTo(picture, { scale: 1.16 }, { scale: 1, duration: 2.2, ease: 'power3.out' }, 0)
-          .from(words, { yPercent: 112, duration: 1.3, stagger: 0.09 }, 0.25)
-          .from('.hero__foot > *', { y: 26, opacity: 0, duration: 1, stagger: 0.1 }, 0.75)
-          .from('.nav > *', { y: -14, opacity: 0, duration: 0.8, stagger: 0.06 }, 0.5);
-      }
-      gsap.to(hero.querySelector('img'), { yPercent: 16, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
+      entrance(hero, splitWords(hero.querySelector('h1')));
+      gsap.to(hero.querySelector('.hero__film'), { yPercent: 14, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
       gsap.to(hero.querySelector('.hero__row'), { yPercent: -12, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
     }
+    armLights();
 
     /* inner pages: the title rises on load */
     document.querySelectorAll('.page > .giant, .pdp .giant').forEach((el) => {
@@ -311,7 +312,7 @@ function motion() {
     });
 
     /* text and rows fade up in small groups */
-    const rise = '.series__copy p, .row, .series .btn, .chips, .price, .prices .note, .visit__grid > div, .visit__actions > *, .band__text p, .band__text .btn, .page__intro, .crumbs, .spec-table div, .pdp__price, .pdp__actions > *, .pdp__note, .range__lead, .film__facts > li';
+    const rise = '.series__copy p, .row, .series .btn, .chips, .price, .prices .note, .visit__grid > div, .visit__actions > *, .band__text p, .band__text .btn, .page__intro, .crumbs, .spec-table div, .pdp__price, .pdp__actions > *, .pdp__note, .range__lead';
     gsap.set(rise, { opacity: 0, y: 26 });
     ScrollTrigger.batch(rise, {
       start: 'top 92%',
@@ -336,7 +337,7 @@ function motion() {
     });
 
     /* photographs drift a little slower than the page */
-    if (!touch) document.querySelectorAll('.band > img, .visit > video, .film > video').forEach((el) => {
+    if (!touch) document.querySelectorAll('.band > img, .visit > video').forEach((el) => {
       gsap.fromTo(el, { yPercent: -9, scale: 1.2 }, { yPercent: 9, scale: 1.2, ease: 'none', scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
     });
 
@@ -970,6 +971,7 @@ function start() {
 }
 
 function stop() {
+  if (disarm) { disarm(); disarm = null; }
   cleanups.splice(0).forEach((fn) => fn());
   if (ctx) { ctx.revert(); ctx = null; }
   ScrollTrigger.getAll().forEach((t) => t.kill());
@@ -981,6 +983,5 @@ document.addEventListener('astro:before-swap', stop);
 document.addEventListener('astro:after-swap', () => {
   const root = document.documentElement;
   root.classList.add('js');
-  if (document.querySelector('.hero') && !reduced) root.classList.add('intro');
 });
 document.addEventListener('astro:page-load', start);

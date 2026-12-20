@@ -42,11 +42,11 @@ const prices = [
   description="LED lights, fans, switches and wires at wholesale prices from a showroom in Budh Vihar, Delhi. Trading since 1999, with delivery across India."
 >
   <section class="hero">
-    <Image src={room} alt="" widths={[1000, 1280, 1672]} sizes="(max-width: 700px) 260vw, 100vw" loading="eager" fetchpriority="high" quality={78} />
+    <video class="hero__film" muted loop playsinline preload="none" poster="/media/downlight-poster.jpg" aria-hidden="true" data-film="downlight"></video>
     <div class="hero__row">
-    <h1>Lakzen<br>lighting.</h1>
+    <h1>Garg<br>Electricals.</h1>
     <div class="hero__foot">
-      <p>Garg Electricals has sold LED lights, fans and switches from one showroom in Budh Vihar, Delhi since 1999. Wholesale prices on every order, and delivery across India.</p>
+      <p>LED lights, fans, switches and wires from one showroom in Budh Vihar, Delhi, since 1999. Wholesale prices on every order, and delivery across India.</p>
       <a class="btn btn--on-dark label" href="/lighting/">See the products</a>
     </div>
     </div>
@@ -84,14 +84,15 @@ const prices = [
     </figure>
   </section>
 
-  <section class="film" aria-labelledby="film-h">
-    <video muted loop playsinline preload="none" poster="/media/downlight-poster.jpg" aria-hidden="true" data-film="downlight"></video>
-    <h2 class="giant" id="film-h">Inside a<br>Deep COB.</h2>
-    <ul class="film__facts">
-      <li><span class="label">Body</span><p>Die-cast aluminium with a finned heat sink that carries heat away from the chip.</p></li>
-      <li><span class="label">Optic</span><p>The chip sits deep inside the reflector, so the light reaches the room without glare.</p></li>
-      <li><span class="label">Guarantee</span><p>Most Deep COB lights carry a 2 year guarantee.</p></li>
-    </ul>
+  <section class="lights" aria-labelledby="lights-h" data-lights>
+    <Image src={room} alt="" widths={[1000, 1280, 1672]} sizes="(max-width: 700px) 260vw, 100vw" loading="lazy" quality={78} />
+    <div class="hero__row">
+      <h2 id="lights-h">Lakzen<br>lighting.</h2>
+      <div class="lights__foot hero__foot">
+        <p>Lakzen is our own brand of LED lights, wires and drivers, most of it at half the MRP.</p>
+        <a class="btn btn--on-dark label" href="/lighting/?q=lakzen">See all {lakzenAll.length} Lakzen products</a>
+      </div>
+    </div>
   </section>
 
   <section class="collections" id="collections">
