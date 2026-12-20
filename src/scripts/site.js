@@ -285,7 +285,7 @@ function chips() {
 function motion() {
   if (reduced) { document.documentElement.classList.add('is-in'); return; }
 
-  lenis = new Lenis({ lerp: 0.11, anchors: true });
+  lenis = new Lenis({ lerp: 0.11 });
   lenis.on('scroll', ScrollTrigger.update);
   tick = (t) => lenis.raf(t * 1000);
   gsap.ticker.add(tick);
@@ -463,10 +463,10 @@ function search() {
     if (!q) { show(false); return; }
     const hits = find(q);
     note.textContent = hits.length ? `${hits.length} product${hits.length === 1 ? '' : 's'}` : `Nothing found for “${q}”. Try a brand, a wattage or a type of light.`;
-    hits.slice(0, 8).forEach((it, i) => {
+    hits.forEach((it, i) => {
       const li = el('li'); li.id = `find-${i}`; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', 'false');
       const a = el('a', 'find__hit'); a.href = new URL(it.url).pathname; a.tabIndex = -1;
-      const img = el('img'); img.src = it.thumb; img.alt = ''; img.width = 56; img.height = 56;
+      const img = el('img'); img.loading = i < 8 ? 'eager' : 'lazy'; img.src = it.thumb; img.alt = ''; img.width = 56; img.height = 56;
       const price = el('span', 'find__price');
       price.append(el('b', '', it.price ? inr(it.price) : 'Ask'));
       if (it.price && it.mrp > it.price) price.append(el('s', '', inr(it.mrp)), el('em', '', `${Math.round((1 - it.price / it.mrp) * 100)}% off`));
@@ -474,6 +474,8 @@ function search() {
       li.append(a); list.append(li);
     });
     show(true);
+    panel.scrollTop = 0;
+    panel.style.touchAction = panel.scrollHeight > panel.clientHeight ? '' : 'none';
   };
   const phone = (open) => {
     root.classList.toggle('find-open', open);
@@ -481,6 +483,8 @@ function search() {
     if (open) input.focus(); else show(false);
   };
 
+  // the wheel over the results moves the results, never the page behind them
+  panel.addEventListener('wheel', (e) => { if (panel.scrollHeight <= panel.clientHeight) e.preventDefault(); }, { passive: false });
   input.addEventListener('input', draw);
   input.addEventListener('focus', () => { if (input.value.trim()) draw(); });
   input.addEventListener('keydown', (e) => {
@@ -513,6 +517,50 @@ function search() {
     page.querySelector('[data-filter="All"]')?.classList.remove('is-on');
     page.querySelector('.page__intro').textContent = n ? `${n} product${n === 1 ? '' : 's'} for “${q}”. Tap All to see everything.` : `Nothing found for “${q}”. Tap All to see every product, or ask us on WhatsApp.`;
   }
+}
+
+/* Links to a place on the page (Prices, Showroom, Back to top). The page goes straight to just short
+   of the place and glides the last stretch, so a far section is as quick to reach as a near one.
+   Coming from another page, it holds the place while the page finishes laying itself out. */
+const placeOf = (el) => Math.max(0, Math.round(el.getBoundingClientRect().top + scrollY - (document.querySelector('[data-nav]')?.offsetHeight || 0)));
+const jump = (y) => { if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else scrollTo(0, y); };
+function places() {
+  const target = (hash) => { try { return hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null; } catch (e) { return null; } };
+
+  const onClick = (e) => {
+    const a = e.target.closest && e.target.closest('a[href*="#"]');
+    if (!a || a.target || a.matches('.skip') || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const url = new URL(a.href);
+    if (url.origin !== location.origin || url.pathname !== location.pathname) return;
+    const el = target(url.hash);
+    const chip = !el && [...document.querySelectorAll('[data-filter]')].find((c) => c.dataset.filter === decodeURIComponent(url.hash.slice(1)));
+    if (!el && !chip) return;
+    e.preventDefault();   // in the capture phase, so the page router leaves it alone
+    history.replaceState(history.state, '', url.hash);
+    if (chip) { chip.click(); jump(0); return; }
+    setTimeout(() => {   // after the phone menu, if the link was in it, has closed and freed the page
+      const y = placeOf(el);
+      if (!lenis) { scrollTo(0, y); return; }
+      const far = y - scrollY;
+      const run = innerHeight * 0.7;
+      if (Math.abs(far) > run) jump(y - Math.sign(far) * run);
+      lenis.scrollTo(y, { duration: 0.8, easing: (t) => 1 - (1 - t) ** 4, force: true, onComplete: () => { const now = placeOf(el); if (Math.abs(now - scrollY) > 2) jump(now); } });
+    }, 0);
+  };
+  document.addEventListener('click', onClick, true);
+  cleanups.push(() => document.removeEventListener('click', onClick, true));
+
+  const el = target(location.hash);
+  if (!el) return;
+  const hold = () => { const y = placeOf(el); if (Math.abs(y - scrollY) > 2) jump(y); };
+  const ro = new ResizeObserver(hold);
+  const hands = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
+  const free = () => { ro.disconnect(); clearTimeout(timer); hands.forEach((n) => removeEventListener(n, free)); };
+  const timer = setTimeout(free, 2500);
+  hands.forEach((n) => addEventListener(n, free, { passive: true }));
+  ro.observe(document.body);
+  hold();
+  cleanups.push(free);
 }
 
 /* The order list: products and quantities kept on the device, sent to the shop as one WhatsApp message. */
@@ -1013,6 +1061,7 @@ function start() {
   dock();
   cart();
   search();
+  places();
   swatches();
   versions();
   reviews();

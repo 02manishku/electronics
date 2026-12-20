@@ -75,13 +75,13 @@ const ld = [business, ...(jsonld ? [jsonld].flat() : [])];
     <a href="/lighting/" aria-current={path.startsWith('/lighting') || path.startsWith('/products') ? 'page' : undefined}>Products</a>
     <a href="/#prices">Prices</a>
     <a href="/#visit">Showroom</a>
-    <a href={shop.instagram}>Instagram</a>
+    <a href={shop.instagram} target="_blank" rel="noopener">Instagram</a>
   </nav>
   <div class="nav__end">
     <form class="find" role="search" action="/lighting/" data-find>
       <svg class="find__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
       <input type="search" name="q" placeholder="Search products" aria-label="Search products" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="find-list" aria-autocomplete="list" data-find-input>
-      <div class="find__panel" data-find-panel hidden>
+      <div class="find__panel" data-find-panel data-lenis-prevent hidden>
         <p class="find__note label dim" role="status" data-find-note></p>
         <ul class="find__list" id="find-list" role="listbox" aria-label="Products" data-find-list></ul>
       </div>
@@ -92,12 +92,12 @@ const ld = [business, ...(jsonld ? [jsonld].flat() : [])];
   </div>
 </header>
 
-<div class="sheet" id="menu" data-menu aria-hidden="true">
+<div class="sheet" id="menu" data-menu data-lenis-prevent aria-hidden="true">
   <nav class="sheet__links" aria-label="Menu">
     <a href="/lighting/" style="--i: 0"><span>Products</span></a>
     <a href="/#prices" style="--i: 1"><span>Prices</span></a>
     <a href="/#visit" style="--i: 2"><span>Showroom</span></a>
-    <a href={shop.instagram} style="--i: 3"><span>Instagram</span></a>
+    <a href={shop.instagram} target="_blank" rel="noopener" style="--i: 3"><span>Instagram</span></a>
   </nav>
   <div class="sheet__foot">
     <p>{shop.street}, {shop.city} {shop.pin}<br>Tuesday to Sunday, 10 am to 9 pm</p>
@@ -122,7 +122,7 @@ const ld = [business, ...(jsonld ? [jsonld].flat() : [])];
       <ul>
         <li>{shop.street}</li>
         <li>{shop.city} {shop.pin}</li>
-        <li><a href={shop.maps}>Get directions</a></li>
+        <li><a href={shop.maps} target="_blank" rel="noopener">Get directions</a></li>
       </ul>
     </div>
     <div>
@@ -138,8 +138,8 @@ const ld = [business, ...(jsonld ? [jsonld].flat() : [])];
       <ul>
         <li><a href={`tel:${shop.phone}`}>{shop.phoneDisplay}</a></li>
         <li><a href={orderLink()}>WhatsApp</a></li>
-        <li><a href={shop.instagram}>Instagram</a></li>
-        <li><a href={shop.facebook}>Facebook</a></li>
+        <li><a href={shop.instagram} target="_blank" rel="noopener">Instagram</a></li>
+        <li><a href={shop.facebook} target="_blank" rel="noopener">Facebook</a></li>
       </ul>
     </div>
     <div>
@@ -158,7 +158,7 @@ const ld = [business, ...(jsonld ? [jsonld].flat() : [])];
   <p class="footer__legal label"><span>© {new Date().getFullYear()} Garg Electricals</span><span>Wholesale lighting since 1999</span><a href="#main">Back to top ↑</a></p>
 </footer>
 
-<aside class="cart" data-cart role="dialog" aria-modal="true" aria-label="Your order list" aria-hidden="true">
+<aside class="cart" data-cart data-lenis-prevent role="dialog" aria-modal="true" aria-label="Your order list" aria-hidden="true">
   <header class="cart__head">
     <h2 class="mid">Your order</h2>
     <button class="cart__close label" type="button" data-cart-close>Close</button>

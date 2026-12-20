@@ -112,7 +112,7 @@ const jsonld = {
           <button class="btn btn--fill label" type="button" data-add-many>Add to order list</button>
         </div>
         <a class="btn label" href={orderLink(named, pageUrl)} data-ask={full}>Ask about this on WhatsApp</a>
-        {p.reel && <a class="btn label" href={p.reel}>Watch the reel on Instagram</a>}
+        {p.reel && <a class="btn label" href={p.reel} target="_blank" rel="noopener">Watch the reel on Instagram</a>}
       </div>
       <p class="pdp__note">
         {p.reference ? 'The picture shows the type of product; ask us for a photo of the exact one. ' : ''}

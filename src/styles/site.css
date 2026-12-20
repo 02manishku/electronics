@@ -641,3 +641,6 @@ html { scrollbar-gutter: stable; }
 
 .price-tag__online { flex-basis: 100%; font-size: 12px; line-height: 1.35; color: var(--dim); }
 .price-tag--page .price-tag__online { font-size: 14px; }
+
+/* an open panel keeps the page behind it still */
+html.cart-open, html.menu-open { overflow: hidden; }
