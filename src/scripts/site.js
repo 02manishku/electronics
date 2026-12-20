@@ -12,12 +12,115 @@ const EASE = 'expo.out';
 let lenis = null;
 let ctx = null;
 let tick = null;
+let endLights = null;
 const cleanups = [];
 
-/* The first screen: the film settles and the headline rises word by word. */
+/* The first screen: the room is dark and its lights come on one by one, far to near, until the
+   whole photograph is lit, and it stays lit. A canvas of darkness lies over the photograph; each
+   lamp punches a soft hole in it at its own place, then the darkness clears. The page can be
+   scrolled all the while. Returns a function that ends it at once. */
+const LAMPS = [
+  // x, y: the lamp in the photograph (0 to 1); r: its size; px, py: where its pool of light falls, in r
+  { x: 0.418, y: 0.460, r: 0.050, px: 1.55, py: 1.5 },
+  { x: 0.478, y: 0.407, r: 0.060, px: 1.55, py: 1.7 },
+  { x: 0.545, y: 0.343, r: 0.075, px: 1.45, py: 1.6 },
+  { x: 0.621, y: 0.268, r: 0.090, px: 1.55, py: 1.3 },
+  { x: 0.722, y: 0.177, r: 0.110, px: 1.2, py: 1.3 },
+  { x: 0.850, y: 0.063, r: 0.130, px: 0.6, py: 1.4 },
+  { x: 0.864, y: 0.480, r: 0.085, px: 0, py: 1.1 },
+  { x: 0.930, y: 0.470, r: 0.085, px: 0, py: 1.1 },
+];
+
+function lightsOn(hero) {
+  const img = hero.querySelector('.hero__pic');
+  const veil = document.createElement('canvas');
+  veil.className = 'hero__veil';
+  veil.setAttribute('aria-hidden', 'true');
+  img.after(veil);
+  const g = veil.getContext('2d');
+  const state = LAMPS.map(() => ({ on: 0, flare: 0 }));
+  const flood = { v: 0 };
+  let cw = 1, ch = 1, dw = 1, dh = 1, ox = 0, oy = 0;
+
+  const fit = () => {
+    const box = hero.getBoundingClientRect();
+    cw = veil.width = Math.max(2, Math.round(box.width / 2));
+    ch = veil.height = Math.max(2, Math.round(box.height / 2));
+    const iw = img.naturalWidth || 1672;
+    const ih = img.naturalHeight || 941;
+    const scale = Math.max(cw / iw, ch / ih);   // the photograph is object-fit: cover at 60% 40%
+    dw = iw * scale; dh = ih * scale;
+    ox = (cw - dw) * 0.6; oy = (ch - dh) * 0.4;
+  };
+
+  const spot = (x, y, radius, inner, mid) => {
+    if (radius <= 0.5) return;
+    const grad = g.createRadialGradient(x, y, 0, x, y, radius);
+    grad.addColorStop(0, inner);
+    grad.addColorStop(0.5, mid);
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = grad;
+    g.beginPath();
+    g.arc(x, y, radius, 0, Math.PI * 2);
+    g.fill();
+  };
+
+  const draw = () => {
+    veil.style.transform = img.style.transform;   // the photograph drifts as the page scrolls
+    g.globalCompositeOperation = 'source-over';
+    g.fillStyle = '#070707';
+    g.fillRect(0, 0, cw, ch);
+    g.globalCompositeOperation = 'destination-out';
+    LAMPS.forEach((lamp, i) => {
+      const on = state[i].on;
+      if (on <= 0) return;
+      const x = ox + lamp.x * dw;
+      const y = oy + lamp.y * dh;
+      const r = lamp.r * dw;
+      spot(x, y, r * 1.15 * on, 'rgba(0,0,0,1)', 'rgba(0,0,0,.75)');
+      spot(x + lamp.px * r, y + lamp.py * r, r * 2.6 * on, `rgba(0,0,0,${0.95 * on})`, `rgba(0,0,0,${0.5 * on})`);
+    });
+    if (flood.v > 0) spot(ox + 0.72 * dw, oy + 0.34 * dh, flood.v * Math.hypot(cw, ch) * 1.7, 'rgba(0,0,0,1)', 'rgba(0,0,0,.9)');
+    g.globalCompositeOperation = 'lighter';
+    LAMPS.forEach((lamp, i) => {
+      const f = state[i].flare;
+      if (f <= 0) return;
+      spot(ox + lamp.x * dw, oy + lamp.y * dh, lamp.r * dw * 1.5, `rgba(255,198,140,${0.6 * f})`, `rgba(255,170,100,${0.18 * f})`);
+    });
+  };
+
+  const onResize = () => { fit(); draw(); };
+  const tl = gsap.timeline({ paused: true, onUpdate: draw, onComplete: () => end() });
+  let wait = 0;
+  const go = () => { clearTimeout(wait); fit(); tl.play(); };
+  const end = () => {
+    clearTimeout(wait);
+    img.removeEventListener('load', go);
+    removeEventListener('resize', onResize);
+    tl.kill();
+    veil.remove();
+  };
+  LAMPS.forEach((lamp, i) => {
+    const t = 0.35 + i * 0.17;
+    tl.to(state[i], { flare: 1, duration: 0.05, ease: 'none' }, t)
+      .to(state[i], { flare: 0.2, duration: 0.05, ease: 'none' }, t + 0.05)
+      .to(state[i], { flare: 1, duration: 0.06, ease: 'none' }, t + 0.1)
+      .to(state[i], { flare: 0, duration: 1, ease: 'power2.out' }, t + 0.16)
+      .to(state[i], { on: 1, duration: 0.9, ease: 'power2.out' }, t + 0.02);
+  });
+  tl.to(flood, { v: 1, duration: 1.4, ease: 'power2.inOut' }, 0.35 + LAMPS.length * 0.17);
+
+  fit();
+  draw();
+  addEventListener('resize', onResize);
+  if (img.complete && img.naturalWidth) go();
+  else { img.addEventListener('load', go, { once: true }); wait = setTimeout(go, 4000); }
+  return end;
+}
+
+/* The words of the first screen: the headline rises word by word while the lights come on. */
 function entrance(hero, words, replay = true) {
   const tl = gsap.timeline({ defaults: { ease: EASE } })
-    .fromTo(hero.querySelector('.hero__film'), { scale: 1.14 }, { scale: 1, duration: 2.4, ease: 'power3.out' }, 0)
     .fromTo(words, { yPercent: 112 }, { yPercent: 0, duration: 1.3, stagger: 0.09 }, 0.25)
     .fromTo('.nav > *', { y: -14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, stagger: 0.06, clearProps: 'transform' }, 0.5);
   // on arrival the stylesheet brings the text in, so it never waits for this script
@@ -77,7 +180,7 @@ function nav() {
   cleanups.push(() => { removeEventListener('scroll', set); removeEventListener('resize', set); });
   set();
 
-  // on the home page the logo goes back to the top and plays the first screen again
+  // on the home page the logo goes back to the top and switches the lights on again
   const logo = document.querySelector('.nav__logo');
   const hero = document.querySelector('.hero');
   if (logo && hero && !reduced) {
@@ -87,6 +190,8 @@ function nav() {
       if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
       scrollTo(0, 0);
       if (play) play.kill();
+      if (endLights) endLights();
+      endLights = lightsOn(hero);
       play = entrance(hero, splitWords(hero.querySelector('h1')));
     });
   }
@@ -194,12 +299,14 @@ function motion() {
   ctx = gsap.context(() => {
     const hero = document.querySelector('.hero');
     if (hero) {
+      // on a very slow start the stylesheet has already shown the lit room; leave it lit
+      if (!document.documentElement.classList.contains('is-in')) endLights = lightsOn(hero);
       entrance(hero, splitWords(hero.querySelector('h1')), false);
-      gsap.to(hero.querySelector('.hero__film'), { yPercent: 14, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
+      gsap.to(hero.querySelector('.hero__pic'), { yPercent: 14, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
       gsap.to(hero.querySelector('.hero__row'), { yPercent: -12, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
     }
 
-    /* the Lakzen room: the photograph stands still, only its words rise */
+    /* Lakzen lighting: the film runs behind it, its words rise */
     const room = document.querySelector('[data-lights]');
     if (room) {
       const title = room.querySelector('h2');
@@ -1095,6 +1202,7 @@ function start() {
 function stop() {
   round += 1;
   cleanups.splice(0).forEach((fn) => fn());
+  if (endLights) { endLights(); endLights = null; }
   if (ctx) { ctx.revert(); ctx = null; }
   ScrollTrigger.getAll().forEach((t) => t.kill());
   if (tick) { gsap.ticker.remove(tick); tick = null; }

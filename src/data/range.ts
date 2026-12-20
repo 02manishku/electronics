@@ -233,7 +233,7 @@ export const range: Product[] = [
     short: 'Four sockets and one switch on a 4 yard wire',
     body: ['An extension board with four sockets and one switch, on a 4 yard wire.'],
     specs: [['Sockets', '4'], ['Switch', '1'], ['Wire', '4 yard']],
-    price: 175, image: tile('extension-4plus1'), alt: 'Lakzen 4+1 power strip in its box',
+    mrp: 350, price: 175, image: tile('extension-4plus1'), alt: 'Lakzen 4+1 power strip in its box',
   },
   // Fan
   {

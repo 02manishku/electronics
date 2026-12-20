@@ -51,7 +51,7 @@ const prices = [
   description="LED lights, fans, switches and wires at wholesale prices from a showroom in Budh Vihar, Delhi. Trading since 1999, with delivery across India."
 >
   <section class="hero">
-    <video class="hero__film" muted loop playsinline preload="none" poster="/media/downlight-poster.jpg" aria-hidden="true" data-film="downlight"></video>
+    <Image class="hero__pic" src={room} alt="" widths={[1000, 1280, 1672]} sizes="(max-width: 700px) 260vw, 100vw" loading="eager" fetchpriority="high" quality={78} />
     <div class="hero__row">
     <h1>Garg<br>Electricals.</h1>
     <div class="hero__foot">
@@ -94,7 +94,7 @@ const prices = [
   </section>
 
   <section class="lights" aria-labelledby="lights-h" data-lights>
-    <Image src={room} alt="" widths={[1000, 1280, 1672]} sizes="(max-width: 700px) 260vw, 100vw" loading="lazy" quality={78} />
+    <video class="lights__film" muted loop playsinline preload="none" poster="/media/downlight-poster.jpg" aria-hidden="true" data-film="downlight"></video>
     <div class="hero__row">
       <h2 id="lights-h">Lakzen<br>lighting.</h2>
       <div class="lights__foot hero__foot">

@@ -364,9 +364,9 @@ const lights: Product[] = [
 
 /* ── What the lights cost ──
    `posted` is the shop's own price, from its Instagram posts (the reel shows the same light).
-   `approx` is not the shop's price: it is the middle of what similar single lights sold for on Flipkart on
-   20 December 2026, or the shop's price for its closest sibling. It shows as "Approx. price". Replace either
-   with the shop's word when it comes. The neon rope has none: its length is not known. */
+   `adopted` began as the middle of what similar lights sold for on Flipkart on 20 December 2026; the shop has
+   since taken these as its own prices. Every other light here is "Price on request", as the shop asked
+   on 20 December 2026. */
 const posted: Record<string, [price: number, where: string]> = {
   'lakzen-deep-cob-spot': [250, 'Dgt4PmEBoBH, 15W metal COB'],
   'lakzen-adjustable-panel-16w-round': [200, 'DWJ7zZukz85, 16W adjustable panel'],
@@ -375,39 +375,29 @@ const posted: Record<string, [price: number, where: string]> = {
   'lakzen-cylinder-light-20w': [430, 'DaLKYhvhcpP, 20W cylinder'],
   'hope-candy-cob-spot-3w': [130, 'DhHj2_-ouqI, premium 3W spot'],
   'mini-cob-spot-light': [40, 'DX37PsOhXP9, 2W spot'],
-  'hope-jupiter-cob-30w': [700, 'DXl5JaSAQQN, 30W COB'],
-  'hope-deep-panel-finned': [350, 'DeZOid7BlN8, 18W metal deep panel'],
   'track-light': [600, 'DeLv9llBtUe, 30W track light'],
-  'step-light': [250, 'DWt8_-fgRXU, foot light'],
 };
-const approx: Record<string, [price: number, why: string]> = {
+const adopted: Record<string, [price: number, why: string]> = {
   'lakzen-adjustable-panel-24w-round': [320, "the shop's 24W trimless surface light"],
-  'ribbed-deep-cob-spot': [590, '12W deep COB, ₹571 to ₹630'],
-  'deep-spot-light-white': [250, "the shop's 12W deep COB, DXFHeIAAQvW"],
   'hope-cob-downlight-3w': [200, '3W COB downlights, ₹143 to ₹294'],
-  'mini-cob-spot-rose-gold': [130, "the shop's 3W metal spot"],
-  'framed-surface-panel-round': [470, '18W surface panels, ₹300 to ₹759'],
-  'framed-surface-panel-square': [470, '18W surface panels, ₹300 to ₹759'],
-  'egg-surface-cob-light': [580, '10 to 15W surface COB, ₹414 to ₹799'],
-  'ribbed-track-light': [600, "the shop's 30W track light"],
-  'hope-surface-spot-white': [920, '20W adjustable surface spots, ₹873 to ₹996'],
-  'ribbed-surface-spot': [920, '20W adjustable surface spots, ₹873 to ₹996'],
-  'up-down-wall-light': [260, '2 way wall lights, ₹149 to ₹464'],
-  'four-beam-wall-light': [320, '4 beam wall lights, ₹285 to ₹385'],
-  'six-beam-wall-light': [370, '6 beam wall lights, ₹182 to ₹606'],
-  'eight-beam-wall-light': [450, '8 beam wall lights, ₹336 to ₹529'],
-  'four-way-cube-wall-light': [200, "4 way wall lights, ₹151 to ₹308; the shop's start at ₹199"],
-  'star-wall-light': [200, "the shop's IP66 wall lights start at ₹199, DWZPTa0gTbN"],
-  'globe-wall-light': [550, 'globe wall lights, ₹404 to ₹863'],
-  'oval-wall-light': [500, 'LED wall lamps, ₹330 to ₹654'],
-  'hope-wall-arm-light-w903': [460, 'outdoor wall and gate lights, ₹348 to ₹577'],
+};
+/* Lakzen is the shop's own brand, so the shop sets these MRPs itself (20 December 2026: twice its price).
+   Other makers' MRPs are never worked out this way; they come from the maker or the box. */
+const ownMrp: Record<string, number> = {
+  'lakzen-deep-cob-spot': 500,
+  'lakzen-adjustable-panel-16w-round': 400,
+  'lakzen-adjustable-panel-18w-square': 400,
+  'lakzen-cylinder-light-15w': 540,
+  'lakzen-cylinder-light-20w': 860,
+  'track-light': 1200,
+  'lakzen-adjustable-panel-24w-round': 640,
 };
 const priced = lights.map((p): Product => {
-  if (posted[p.slug]) return { ...p, price: posted[p.slug][0] };
-  if (approx[p.slug]) return { ...p, price: approx[p.slug][0], online: true, approx: true };
-  return p;
+  const [price] = posted[p.slug] ?? adopted[p.slug] ?? [];
+  const mrp = ownMrp[p.slug];
+  return { ...p, ...(price && { price }), ...(mrp && { mrp, mrpSource: "the shop's own MRP for its house brand, 20 Dec 2026" }) };
 });
-for (const slug of [...Object.keys(posted), ...Object.keys(approx)]) {
+for (const slug of [...Object.keys(posted), ...Object.keys(adopted)]) {
   if (!lights.some((p) => p.slug === slug)) throw new Error(`A price for an unknown light "${slug}"`);
 }
 
