@@ -116,7 +116,7 @@ const first: Product[] = [
       'Aluminium body with a finned heat sink.',
     ],
     specs: [['Watts', '18W'], ['Lumens', 'Up to 2350'], ['Body', 'Aluminium'], ['Trim', 'White']],
-    price: 670, online: true, approx: true,   // 18W deep COB lights on Flipkart, 617 to 730 rupees
+    price: 670,   // adopted by the shop as its own price, 20 Dec 2026
     image: deepWhite, alt: 'White deep COB downlight with silver reflector',
   },
   {
@@ -141,6 +141,7 @@ const first: Product[] = [
     ],
     specs: [['Watts', '9W'], ['Cutout', '3 inch'], ['Finishes', '5'], ['Guarantee', '2 years']],
     price: 110,   // the shop's reel Dg36tDBBxt7
+    mrp: 220, mrpSource: "the shop's own MRP for its house brand, 20 Dec 2026",
     image: hexa, alt: 'Lakzen Hexa spot light, white with a gold reflector',
     colours: [
       { id: 'white-gold', name: 'White and gold', swatch: '#c99a3f', image: hexa, alt: 'Lakzen Hexa spot light, white with a gold reflector' },
@@ -159,7 +160,8 @@ const first: Product[] = [
       'Black body with a rose gold reflector.',
     ],
     specs: [['Watts', '20W'], ['Mount', 'Surface'], ['Head', 'Adjustable'], ['Reflector', 'Rose gold']],
-    price: 890, online: true, approx: true,   // adjustable surface cylinders on Flipkart, 869 to 929 rupees
+    price: 890,   // adopted by the shop as its own price, 20 Dec 2026
+    mrp: 1780, mrpSource: "the shop's own MRP for its house brand, 20 Dec 2026",
     image: tilt, alt: 'Adjustable black surface spotlight with rose gold reflector',
   },
   {
@@ -352,7 +354,23 @@ const first: Product[] = [
 
 /* Lakzen first in each category, then the rest in the order they were added */
 const all = [...first, ...range, ...december];
-export const products: Product[] = [...all.filter((p) => p.brand === 'Lakzen'), ...all.filter((p) => p.brand !== 'Lakzen')];
+/* MRPs printed on the boxes, as confirmed by the shop on 20 December 2026 */
+const boxMrp: Record<string, number> = {
+  'deep-cob-12w-rose-gold': 960,
+  'deep-cob-18w-white': 1340,
+  'cylinder-cob-12w': 1000,
+  'linear-10w-5-eye': 580,
+  'nueon-rope-light-ip66-50m': 2200,
+  'hope-candy-cob-spot-3w': 260,
+  'hope-cob-downlight-3w': 400,
+  'bldc-underlight-fan-6-blade': 9000,
+  'mini-cob-spot-light': 80,
+};
+for (const slug of Object.keys(boxMrp)) {
+  if (!all.some((p) => p.slug === slug)) throw new Error(`An MRP for an unknown product "${slug}"`);
+}
+const withMrp = all.map((p) => (boxMrp[p.slug] ? { ...p, mrp: boxMrp[p.slug], mrpSource: 'printed on the box, confirmed by the shop, 20 Dec 2026' } : p));
+export const products: Product[] = [...withMrp.filter((p) => p.brand === 'Lakzen'), ...withMrp.filter((p) => p.brand !== 'Lakzen')];
 
 /* "Brand name" plus "item name", as the client wants it everywhere */
 export const title = (p: Pick<Product, 'brand' | 'name'>) => (p.brand ? `${p.brand} ${p.name}` : p.name);
