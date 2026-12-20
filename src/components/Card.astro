@@ -21,6 +21,7 @@ const off = discount(p);
       <h3>{p.brand && <span class="tile__brand">{p.brand}</span>} {p.name}</h3>
       <p>{p.short}</p>
       <Price p={p} />
+      {p.options && <p class="tile__also">{p.options[1].name} version ₹{p.options[1].price}</p>}
     </div>
   </a>
   <button class="tile__add label" type="button" data-add={p.slug} aria-label={`Add ${p.brand ? p.brand + ' ' : ''}${p.name} to your order list`}>Add</button>

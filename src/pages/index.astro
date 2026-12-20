@@ -10,9 +10,9 @@ import kitchen from '../assets/kitchen.png';
 const series = ['deep-cob-12w-rose-gold', 'deep-cob-12w-gun-black', 'deep-cob-18w-white', 'linear-10w-5-eye'].map(bySlug);
 const stage = await Promise.all(series.map((p) => getImage({ src: p.image, width: 1200, format: 'webp', quality: 82 })));
 const band = ['cylinder-cob-12w', 'tilt-spot-rose-gold'].map(bySlug);
-const lightingCats = ['Recessed', 'Surface', 'Panel & Strip', 'Outdoor'] as const;
+const lightingCats = ['Recessed', 'Surface', 'Panels', 'Strips & Ropes', 'Outdoor'] as const;
 // Lakzen has its own section straight after this grid, so its products are not repeated here
-const lighting = products.filter((p) => (lightingCats as readonly string[]).includes(p.cat) && p.brand !== 'Lakzen');
+const lighting = products.filter((p) => (lightingCats as readonly string[]).includes(p.cat) && p.brand !== 'Lakzen' && !p.reference);
 const fan = bySlug('bldc-underlight-fan-6-blade');
 const fanColours = await Promise.all(fan.colours!.map(async (c, i) => ({
   ...c,
@@ -20,24 +20,20 @@ const fanColours = await Promise.all(fan.colours!.map(async (c, i) => ({
   url: productUrl(fan.slug, i === 0 ? undefined : c.id),
   src: (await getImage({ src: c.image, width: 1200, format: 'webp', quality: 84 })).src,
 })));
-const lakzen = products.filter((p) => p.brand === 'Lakzen');
+const lakzenAll = products.filter((p) => p.brand === 'Lakzen');
+// a cross-section of the brand on the home page; the rest is one tap away
+const lakzen = ['lakzen-panel-18w-round', 'lakzen-panel-15w-square', 'lakzen-concealed-12w', 'lakzen-tiltable-cob-7w', 'lakzen-moon-surface-18w', 'lakzen-trimless-surface-18w-square', 'lakzen-floodlight-240w', 'lakzen-wire-1-5-sqmm-90m', 'lakzen-driver-12v-10a', 'lakzen-extension-board-4-plus-1'].map(bySlug);
 const heaters = products.filter((p) => p.cat === 'Water heaters');
 const heaterBrands = [...new Set(heaters.map((p) => p.brand).filter(Boolean))];
 
-// Prices as posted on the shop's Instagram reels (December 2026).
+// The shop's own prices and MRPs (December 2026); the two fans at the end have no product page yet.
 const prices = [
-  { name: 'Orient Deep COB 12W', note: 'Gun black, 3 inch cutout, 2 year guarantee', price: '₹480', mrp: 1750, sale: 480, href: '/products/deep-cob-12w-gun-black/' },
-  { name: 'Double COB 14W', note: 'Metal body, 2 year guarantee', price: '₹675' },
-  { name: 'Lakzen Premium COB 15W', note: 'Metal body, 2 year guarantee', price: 'Ask' },
-  { name: 'Linear light 10W', note: '5 eye, metal body, 1 year warranty', price: '₹290', href: '/products/linear-10w-5-eye/' },
-  { name: 'Hope cylinder light 12W', note: 'Titanium finish, 2 year guarantee', price: '₹500', href: '/products/cylinder-cob-12w/' },
-  { name: 'Cylinder light 15W', note: 'Surface mounted', price: '₹280' },
-  { name: 'Lakzen LED panel 18W', note: 'Round or square, 6 inch cutout, 2 year guarantee', price: '₹150', href: '/products/slim-panel-18w/' },
-  { name: 'LED strip, 240 LED', note: '220V, plugs in without a driver', price: '₹450', href: '/products/led-strip-240/' },
-  { name: 'Orient Aeon BLDC fan', note: '5 year warranty', price: '₹4,000', mrp: 6500, sale: 4000 },
-  { name: 'Breezalit BLDC fan, 6 blade', note: 'Remote, colour-changing underlight', price: '₹4,500', href: '/products/bldc-underlight-fan-6-blade/' },
-  { name: 'Orient Aeroquiet NEU fan', note: 'Silent fan', price: '₹6,999', mrp: 10800, sale: 6999 },
-  { name: 'Deep COB 18W, white', note: 'Aluminium body, up to 2350 lumens', price: 'Ask', href: '/products/deep-cob-18w-white/' },
+  ...['lakzen-concealed-7w', 'lakzen-panel-10w-round', 'lakzen-panel-15w-round', 'lakzen-panel-18w-round', 'lakzen-panel-24w-round', 'lakzen-floodlight-60w', 'lakzen-wire-1-5-sqmm-90m', 'deep-cob-12w-gun-black', 'hope-dual-cob-14w-black', 'hope-drum-light-12w-copper', 'cylinder-cob-12w', 'led-strip-240', 'orient-polaris-fan', 'bldc-underlight-fan-6-blade'].map((slug) => {
+    const p = bySlug(slug);
+    return { name: title(p), note: p.short, price: rupees(p.price), sale: p.price, mrp: p.mrp, href: `/products/${p.slug}/` };
+  }),
+  { name: 'Orient Aeon BLDC fan', note: '5 year warranty', price: '₹4,000', mrp: 6500, sale: 4000, href: undefined },
+  { name: 'Orient Aeroquiet NEU fan', note: 'Silent fan', price: '₹6,999', mrp: 10800, sale: 6999, href: undefined },
 ];
 ---
 <Base
@@ -48,7 +44,7 @@ const prices = [
   <section class="hero">
     <Image src={room} alt="" widths={[1000, 1280, 1672]} sizes="(max-width: 700px) 260vw, 100vw" loading="eager" fetchpriority="high" quality={78} />
     <div class="hero__row">
-    <h1>Wholesale<br>lighting.</h1>
+    <h1>Lakzen<br>lighting.</h1>
     <div class="hero__foot">
       <p>Garg Electricals has sold LED lights, fans and switches from one showroom in Budh Vihar, Delhi since 1999. Wholesale prices on every order, and delivery across India.</p>
       <a class="btn btn--on-dark label" href="/lighting/">See the products</a>
@@ -127,6 +123,7 @@ const prices = [
     <div class="lakzen__tiles">
       {lakzen.map((p) => <Tile p={p} morph={false} />)}
     </div>
+    <a class="btn btn--on-dark label lakzen__all" href="/lighting/?q=lakzen">See all {lakzenAll.length} Lakzen products</a>
   </section>
 
   <section class="colours" id="fans" aria-labelledby="fans-h" data-colour-scope>
@@ -204,7 +201,7 @@ const prices = [
         </div>
       ))}
     </div>
-    <p class="note label">As posted on our Instagram this month. Bulk rates on request.</p>
+    <p class="note label">Our prices this month. Bulk rates on request.</p>
   </section>
 
   <section class="range" aria-labelledby="range-h">

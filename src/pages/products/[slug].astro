@@ -87,7 +87,21 @@ const jsonld = {
       <dl class="spec-table label">
         {p.specs.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
       </dl>
-      <Price p={p} size="page" />
+      {p.options && (
+        <fieldset class="versions" data-versions data-name={full}>
+          <legend class="label dim">Version</legend>
+          {p.options.map((o, i) => (
+            <label class="version">
+              <input type="radio" name="version" value={o.id} checked={i === 0} data-version-key={i === 0 ? p.slug : `${p.slug}-${o.id}`} data-version-label={o.name} />
+              <span>{o.name}</span>
+              <b>{rupees(o.price)}</b>
+            </label>
+          ))}
+        </fieldset>
+      )}
+      {p.options
+        ? p.options.map((o, i) => <div data-version-price={o.id} hidden={i > 0}><Price p={o} size="page" /></div>)
+        : <Price p={p} size="page" />}
       <div class="pdp__actions">
         <div class="buy" data-buy={cartKey}>
           <div class="qty" role="group" aria-label="Quantity">
@@ -101,8 +115,9 @@ const jsonld = {
         {p.reel && <a class="btn label" href={p.reel}>Watch the reel on Instagram</a>}
       </div>
       <p class="pdp__note">
-        {p.price ? 'Our price as posted on Instagram, per piece. ' : ''}
-        {p.mrp ? `MRP as listed by ${p.brand ?? 'the maker'}${p.price ? '' : ' for the model shown'}. ` : ''}
+        {p.reference ? 'The picture shows the type of product; ask us for a photo of the exact one. ' : ''}
+        {p.price ? 'Our price, per piece. ' : ''}
+        {p.mrp && !p.price ? `MRP as listed by ${p.brand ?? 'the maker'} for the model shown. ` : ''}
         Rates change with stock and quantity. Ask for the bulk rate.
       </p>
     </div>

@@ -397,6 +397,123 @@ function menu() {
   cleanups.push(() => { removeEventListener('keydown', esc); root.classList.remove('menu-open'); });
 }
 
+/* Product search, on the right of the bar. Every word typed has to match the product's name, brand,
+   type or specs; a slip of one letter in a longer word still finds it. Enter opens the highlighted
+   product, or the Products page filtered to the search. */
+const plain = (s) => s.toLowerCase().replace(/(\d)\s+(w|watts?|inch|amp|m|v)\b/g, '$1$2').replace(/(\d)watts?\b/g, '$1w').replace(/[^a-z0-9.+]+/g, ' ').trim();
+const ALIKE = { geyser: 'heater', geysers: 'heater', heaters: 'heater', lights: 'light', fans: 'fan', wires: 'wire', panels: 'panel', strips: 'strip', spotlight: 'spot', cylinder: 'cylinder', floodlight: 'flood', floodlights: 'flood', strikers: 'striker', stricker: 'striker' };
+const oneOff = (a, b) => {   // same word but for one wrong, missing, extra or swapped letter
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i += 1;
+  return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i)
+    || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+};
+function matcher(items) {
+  const index = items.map((it) => ({ it, name: plain(it.name).split(' '), rest: plain(it.find || '').split(' ') }));
+  return (query) => {
+    const words = plain(query).split(' ').filter(Boolean).map((w) => ALIKE[w] || w);
+    if (!words.length) return [];
+    const word = (w, list) => {
+      if (list.includes(w)) return 4;
+      if (list.some((x) => x.startsWith(w))) return 3;
+      if (w.length > 2 && !/^\d/.test(w) && list.some((x) => x.includes(w))) return 2;
+      return w.length > 3 && !/^\d/.test(w) && list.some((x) => oneOff(w, x)) ? 1 : 0;
+    };
+    return index.map((e) => {
+      let score = 0;
+      for (const w of words) {
+        const s = Math.max(word(w, e.name) * 3, word(w, e.rest));
+        if (!s) return null;
+        score += s;
+      }
+      return { it: e.it, score };
+    }).filter(Boolean).sort((a, b) => b.score - a.score).map((r) => r.it);
+  };
+}
+function search() {
+  const form = document.querySelector('[data-find]');
+  const data = document.getElementById('catalog');
+  if (!form || !data) return;
+  const items = JSON.parse(data.textContent).items;
+  const find = matcher(items);
+  const root = document.documentElement;
+  const input = form.querySelector('[data-find-input]');
+  const panel = form.querySelector('[data-find-panel]');
+  const list = form.querySelector('[data-find-list]');
+  const note = form.querySelector('[data-find-note]');
+  const toggle = document.querySelector('[data-find-toggle]');
+  const inr = (n) => '₹' + n.toLocaleString('en-IN');
+  let at = -1;
+  const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; };
+
+  const show = (open) => { panel.hidden = !open; input.setAttribute('aria-expanded', String(open)); if (!open) { at = -1; input.removeAttribute('aria-activedescendant'); } };
+  const mark = (i) => {
+    const rows = [...list.children];
+    at = rows.length ? (i + rows.length) % rows.length : -1;
+    rows.forEach((r, k) => r.setAttribute('aria-selected', String(k === at)));
+    if (at >= 0) { input.setAttribute('aria-activedescendant', rows[at].id); rows[at].scrollIntoView({ block: 'nearest' }); }
+  };
+  const draw = () => {
+    const q = input.value.trim();
+    list.textContent = '';
+    at = -1;
+    input.removeAttribute('aria-activedescendant');
+    if (!q) { show(false); return; }
+    const hits = find(q);
+    note.textContent = hits.length ? `${hits.length} product${hits.length === 1 ? '' : 's'}` : `Nothing found for “${q}”. Try a brand, a wattage or a type of light.`;
+    hits.slice(0, 8).forEach((it, i) => {
+      const li = el('li'); li.id = `find-${i}`; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', 'false');
+      const a = el('a', 'find__hit'); a.href = new URL(it.url).pathname; a.tabIndex = -1;
+      const img = el('img'); img.src = it.thumb; img.alt = ''; img.width = 56; img.height = 56;
+      const price = el('span', 'find__price');
+      price.append(el('b', '', it.price ? inr(it.price) : 'Ask'));
+      if (it.price && it.mrp > it.price) price.append(el('s', '', inr(it.mrp)), el('em', '', `${Math.round((1 - it.price / it.mrp) * 100)}% off`));
+      a.append(img, el('span', 'find__name', it.name), price);
+      li.append(a); list.append(li);
+    });
+    show(true);
+  };
+  const phone = (open) => {
+    root.classList.toggle('find-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    if (open) input.focus(); else show(false);
+  };
+
+  input.addEventListener('input', draw);
+  input.addEventListener('focus', () => { if (input.value.trim()) draw(); });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' && !panel.hidden) { e.preventDefault(); mark(at + 1); }
+    if (e.key === 'ArrowUp' && !panel.hidden) { e.preventDefault(); mark(at < 0 ? -1 : at - 1); }
+    if (e.key === 'Escape') { if (panel.hidden) input.value = ''; show(false); if (root.classList.contains('find-open')) { phone(false); toggle.focus(); } }
+  });
+  form.addEventListener('submit', (e) => {
+    const row = at >= 0 && list.children[at];
+    if (row) { e.preventDefault(); row.querySelector('a').click(); }
+    else if (!input.value.trim()) e.preventDefault();
+  });
+  toggle.addEventListener('click', () => phone(!root.classList.contains('find-open')));
+  const away = (e) => { if (!form.contains(e.target) && !toggle.contains(e.target)) { show(false); if (root.classList.contains('find-open')) phone(false); } };
+  document.addEventListener('pointerdown', away);
+  cleanups.push(() => { document.removeEventListener('pointerdown', away); root.classList.remove('find-open'); });
+
+  // the Products page opened from a search shows only what matched
+  const q = new URLSearchParams(location.search).get('q');
+  const page = document.querySelector('#catalogue');
+  if (q && page) {
+    input.value = q;
+    const keys = new Set(find(q).map((it) => it.slug));
+    let n = 0;
+    page.querySelectorAll('.tile').forEach((t) => {
+      const slug = t.querySelector('[data-add]').dataset.add;
+      const on = [...keys].some((k) => k === slug || k.startsWith(slug + '-') && !page.querySelector(`[data-add="${k}"]`));
+      t.hidden = !on; if (on) n += 1;
+    });
+    page.querySelector('[data-filter="All"]')?.classList.remove('is-on');
+    page.querySelector('.page__intro').textContent = n ? `${n} product${n === 1 ? '' : 's'} for “${q}”. Tap All to see everything.` : `Nothing found for “${q}”. Tap All to see every product, or ask us on WhatsApp.`;
+  }
+}
+
 /* The order list: products and quantities kept on the device, sent to the shop as one WhatsApp message. */
 const STORE = 'garg-order';
 function cart() {
@@ -588,6 +705,23 @@ function swatches() {
   });
 }
 const ASK_PHONE = '917065540544';
+
+/* Versions of one product (single colour or 3 in 1): the choice sets the price shown, what the order
+   button adds and what the WhatsApp question asks for. */
+function versions() {
+  const box = document.querySelector('[data-versions]');
+  if (!box) return;
+  const ask = document.querySelector('[data-ask]');
+  const url = ask ? decodeURIComponent(ask.href).split('\n').pop() : '';
+  const apply = () => {
+    const on = box.querySelector('input:checked');
+    document.querySelectorAll('[data-version-price]').forEach((p) => { p.hidden = p.dataset.versionPrice !== on.value; });
+    document.querySelectorAll('[data-buy]').forEach((b) => { b.dataset.buy = on.dataset.versionKey; });
+    if (ask) ask.href = `https://wa.me/${ASK_PHONE}?text=${encodeURIComponent(`Hello Garg Electricals, please share price and availability for ${box.dataset.name}, ${on.dataset.versionLabel}.\n${url}`)}`;
+  };
+  box.addEventListener('change', apply);
+  apply();
+}
 
 /* Google reviews: a row of cards that turns like a dial. One number, `base + scrolled`, says which
    card is in front (it can sit between two while moving). A drag follows the mouse or finger 1:1
@@ -829,7 +963,9 @@ function start() {
   film();
   dock();
   cart();
+  search();
   swatches();
+  versions();
   reviews();
 }
 

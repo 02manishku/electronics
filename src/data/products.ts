@@ -1,11 +1,11 @@
 import type { ImageMetadata } from 'astro';
+import { range } from './range';
 import deepRose from '../assets/tiles/deep-rosegold.png';
 import deepBlack from '../assets/tiles/deep-black.png';
 import deepWhite from '../assets/tiles/deep-white.png';
 import linear from '../assets/tiles/linear.png';
 import tilt from '../assets/tiles/tilt.png';
 import cylinder from '../assets/tiles/cylinder.png';
-import panel from '../assets/tiles/panel.png';
 import strip from '../assets/tiles/strip.png';
 import fan from '../assets/tiles/fan.png';
 import fanSilver from '../assets/tiles/fan-silver.png';
@@ -27,7 +27,10 @@ import gEcoV from '../assets/tiles/geyser-ecolink-v.png';
 import gEcoH from '../assets/tiles/geyser-ecolink-h.png';
 import gShirley from '../assets/tiles/geyser-rs-shirley.png';
 
-export type Category = 'Recessed' | 'Surface' | 'Panel & Strip' | 'Outdoor' | 'Fans' | 'Water heaters' | 'Wires';
+export type Category = 'Recessed' | 'Surface' | 'Panels' | 'Strips & Ropes' | 'Outdoor' | 'Wires & Power' | 'Fans' | 'Water heaters';
+
+/** A version of the same product with its own price, e.g. single colour or 3 in 1. The first is the default. */
+export interface Option { id: string; name: string; price: number; mrp?: number }
 
 export interface Colour {
   /** short id used in the page address, e.g. "silver" */
@@ -61,12 +64,16 @@ export interface Product {
   reel?: string;
   /** Colour choices; the first one is the default and uses `image` */
   colours?: Colour[];
+  /** Versions with their own price; the first one matches `price` and `mrp` */
+  options?: Option[];
+  /** The picture shows the kind of product, not this exact one (the shop has not sent a photo yet) */
+  reference?: boolean;
 }
 
 /* The order the categories appear in on the filters */
-export const categories: Category[] = ['Recessed', 'Surface', 'Panel & Strip', 'Outdoor', 'Wires', 'Fans', 'Water heaters'];
+export const categories: Category[] = ['Recessed', 'Surface', 'Panels', 'Strips & Ropes', 'Outdoor', 'Wires & Power', 'Fans', 'Water heaters'];
 
-export const products: Product[] = [
+const first: Product[] = [
   {
     slug: 'deep-cob-12w-rose-gold', name: 'Deep COB 12W, rose gold',
     cat: 'Recessed', series: 'Deep Series',
@@ -149,31 +156,19 @@ export const products: Product[] = [
     reel: 'https://www.instagram.com/p/DgcExl0Be58',
   },
   {
-    slug: 'slim-panel-18w', brand: 'Lakzen', name: 'LED panel 18W',
-    cat: 'Panel & Strip',
-    short: 'Round or square panel, 6 inch cutout, 2 year guarantee',
-    body: [
-      'An 18W slim LED panel for a 6 inch cutout, available round or square.',
-      '2 year guarantee.',
-    ],
-    specs: [['Watts', '18W'], ['Cutout', '6 inch'], ['Shape', 'Round or square'], ['Guarantee', '2 years']],
-    price: 150, image: panel, alt: 'Square and round slim LED panels',
-    reel: 'https://www.instagram.com/p/DgUWud9hwHc',
-  },
-  {
-    slug: 'led-strip-240', brand: 'Light On', name: 'LED strip, 240 LED',
-    cat: 'Panel & Strip',
+    slug: 'led-strip-240', brand: 'Light On', name: 'LED strip 220V, 240 LED, 10 m',
+    cat: 'Strips & Ropes',
     short: '240 LED strip that runs straight off 220V, no driver',
     body: [
       'A 240 LED strip that runs directly on 220V. It needs no driver or adapter.',
       'Used in coves, on shelves and in false ceilings.',
     ],
-    specs: [['Density', '240 LED'], ['Input', '220V direct'], ['Driver', 'Not required']],
-    price: 450, image: strip, alt: 'Reel of dense LED strip glowing warm white',
+    specs: [['Density', '240 LED'], ['Length', '10 m'], ['Input', '220V direct'], ['Driver', 'Not required']],
+    price: 450, mrp: 900, image: strip, alt: 'Reel of dense LED strip glowing warm white',
     reel: 'https://www.instagram.com/reel/DcniAmAhIqP/',
   },
   {
-    slug: 'lakzen-floodlight-60w', brand: 'Lakzen', name: 'LED floodlight 60W',
+    slug: 'lakzen-floodlight-60w', brand: 'Lakzen', name: 'Slim flood light 60W',
     cat: 'Outdoor',
     short: 'IP66 LED floodlight in a die-cast frame, for walls, signs and yards',
     body: [
@@ -181,10 +176,10 @@ export const products: Product[] = [
       'Die-cast frame with a clear front glass and an adjustable mounting bracket.',
     ],
     specs: [['Watts', '60W'], ['Rating', 'IP66'], ['Body', 'Die-cast'], ['Mount', 'Adjustable bracket']],
-    image: flood60, alt: 'Lakzen 60W IP66 LED floodlight',
+    mrp: 850, price: 425, image: flood60, alt: 'Lakzen 60W IP66 LED floodlight',
   },
   {
-    slug: 'lakzen-floodlight-120w', brand: 'Lakzen', name: 'LED floodlight 120W',
+    slug: 'lakzen-floodlight-120w', brand: 'Lakzen', name: 'Slim flood light 120W',
     cat: 'Outdoor',
     short: 'High-output IP66 LED floodlight for large yards, parking and facades',
     body: [
@@ -192,18 +187,18 @@ export const products: Product[] = [
       'Die-cast frame with a clear front glass and an adjustable mounting bracket.',
     ],
     specs: [['Watts', '120W'], ['Rating', 'IP66'], ['Body', 'Die-cast'], ['Mount', 'Adjustable bracket']],
-    image: flood120, alt: 'Lakzen 120W IP66 LED floodlight',
+    mrp: 1400, price: 700, image: flood120, alt: 'Lakzen 120W IP66 LED floodlight',
   },
   {
-    slug: 'lakzen-wire-1-5-sqmm-90m', brand: 'Lakzen', name: 'PVC multistrand wire 1.5 sq mm, 90 m',
-    cat: 'Wires',
+    slug: 'lakzen-wire-1-5-sqmm-90m', brand: 'Lakzen', name: 'Wire 1.5 sq mm, 90 m',
+    cat: 'Wires & Power',
     short: '100% copper house wire, flame retardant, 1100 V, 90 metre coil',
     body: [
       'PVC insulated multistrand wire, 1.5 sq mm, in a 90 metre coil. 100% electrolytic grade copper.',
       'Flame retardant and lead free, rated 1100 volts. ISI marked to IS:694. For house wiring, buildings, appliances and panels.',
     ],
     specs: [['Size', '1.5 sq mm'], ['Length', '90 m'], ['Conductor', '100% copper'], ['Voltage', '1100 V'], ['Standard', 'IS:694']],
-    image: wire, alt: 'Lakzen 1.5 sq mm wire box with a coil of red wire',
+    mrp: 3840, price: 1865, image: wire, alt: 'Lakzen 1.5 sq mm wire box with a coil of red wire',
   },
   {
     slug: 'bldc-underlight-fan-6-blade', brand: 'Breezalit', name: 'BLDC fan, 6 blade',
@@ -329,6 +324,10 @@ export const products: Product[] = [
     image: gShirley, alt: 'RS Shirley vertical storage geyser',
   },
 ];
+
+/* Lakzen first in each category, then the rest in the order they were added */
+const all = [...first, ...range];
+export const products: Product[] = [...all.filter((p) => p.brand === 'Lakzen'), ...all.filter((p) => p.brand !== 'Lakzen')];
 
 /* "Brand name" plus "item name", as the client wants it everywhere */
 export const title = (p: Pick<Product, 'brand' | 'name'>) => (p.brand ? `${p.brand} ${p.name}` : p.name);

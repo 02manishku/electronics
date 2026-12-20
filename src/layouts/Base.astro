@@ -16,11 +16,12 @@ const path = Astro.url.pathname;
 /* What the order list needs to know: one entry per product, and one per extra colour, each with
    its page address so the WhatsApp message can carry the product's picture. */
 const entries = products.flatMap((p) => [
-  { key: p.slug, name: fullTitle(p) + (p.colours ? `, ${p.colours[0].name.toLowerCase()}` : ''), price: p.price ?? null, image: p.image, url: productUrl(p.slug) },
-  ...(p.colours ?? []).slice(1).map((c) => ({ key: `${p.slug}-${c.id}`, name: `${fullTitle(p)}, ${c.name.toLowerCase()}`, price: p.price ?? null, image: c.image, url: productUrl(p.slug, c.id) })),
+  { key: p.slug, name: fullTitle(p) + (p.colours ? `, ${p.colours[0].name.toLowerCase()}` : p.options ? `, ${p.options[0].name.toLowerCase()}` : ''), price: p.price ?? null, mrp: p.mrp ?? null, image: p.image, url: productUrl(p.slug), find: `${p.cat} ${p.series ?? ''} ${p.short} ${p.specs.flat().join(' ')}` },
+  ...(p.options ?? []).slice(1).map((o) => ({ key: `${p.slug}-${o.id}`, name: `${fullTitle(p)}, ${o.name}`, price: o.price, mrp: o.mrp ?? null, image: p.image, url: productUrl(p.slug), find: `${p.cat} ${p.short}` })),
+  ...(p.colours ?? []).slice(1).map((c) => ({ key: `${p.slug}-${c.id}`, name: `${fullTitle(p)}, ${c.name.toLowerCase()}`, price: p.price ?? null, mrp: p.mrp ?? null, image: c.image, url: productUrl(p.slug, c.id), find: `${p.cat} ${p.short}` })),
 ]);
 const thumbs = await Promise.all(entries.map((e) => getImage({ src: e.image, width: 160, height: 160, fit: 'contain', format: 'webp', quality: 70 })));
-const catalog = entries.map((e, i) => ({ slug: e.key, name: e.name, price: e.price, url: e.url, thumb: thumbs[i].src }));
+const catalog = entries.map((e, i) => ({ slug: e.key, name: e.name, price: e.price, mrp: e.mrp, url: e.url, find: e.find, thumb: thumbs[i].src }));
 
 const business = {
   '@context': 'https://schema.org',
@@ -81,6 +82,15 @@ const ld = [business, ...(jsonld ? [jsonld].flat() : [])];
     <a href={shop.instagram}>Instagram</a>
   </nav>
   <div class="nav__end">
+    <form class="find" role="search" action="/lighting/" data-find>
+      <svg class="find__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+      <input type="search" name="q" placeholder="Search products" aria-label="Search products" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="find-list" aria-autocomplete="list" data-find-input>
+      <div class="find__panel" data-find-panel hidden>
+        <p class="find__note label dim" role="status" data-find-note></p>
+        <ul class="find__list" id="find-list" role="listbox" aria-label="Products" data-find-list></ul>
+      </div>
+    </form>
+    <button class="find__toggle" type="button" aria-label="Search products" aria-expanded="false" data-find-toggle><svg class="find__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
     <button class="nav__cta label" type="button" data-cart-open>Order list <b data-cart-count>0</b></button>
     <button class="nav__toggle label" type="button" aria-expanded="false" aria-controls="menu" data-menu-toggle>Menu</button>
   </div>
@@ -142,6 +152,8 @@ const ld = [business, ...(jsonld ? [jsonld].flat() : [])];
         <li><a href="/lighting/">All products</a></li>
         <li><a href="/lighting/#Recessed">Recessed lights</a></li>
         <li><a href="/lighting/#Surface">Surface lights</a></li>
+        <li><a href="/lighting/#Panels">LED panels</a></li>
+        <li><a href="/lighting/?q=lakzen">Lakzen</a></li>
         <li><a href="/lighting/#Fans">Fans</a></li>
       </ul>
     </div>
