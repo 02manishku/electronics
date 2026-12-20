@@ -42,14 +42,14 @@ const jsonld = {
   description: p.body.join(' '),
   image: new URL(og.src, Astro.site).href,
   category: p.cat,
-  ...(p.price && {
+  ...(p.price && !p.online && {
     offers: { '@type': 'Offer', priceCurrency: 'INR', price: p.price, availability: 'https://schema.org/InStoreOnly', seller: { '@type': 'Organization', name: shop.name } },
   }),
 };
 ---
 <Base
   title={`${named} | Garg Electricals, Delhi`}
-  description={`${p.short}. ${p.price ? `${rupees(p.price)} at` : 'Available at'} the Garg Electricals showroom, Budh Vihar, Delhi.`}
+  description={`${p.short}. ${p.price && !p.online ? `${rupees(p.price)} at` : 'Available at'} the Garg Electricals showroom, Budh Vihar, Delhi.`}
   image={og.src}
   canonicalPath={`/products/${p.slug}/`}
   jsonld={jsonld}
@@ -116,7 +116,7 @@ const jsonld = {
       </div>
       <p class="pdp__note">
         {p.reference ? 'The picture shows the type of product; ask us for a photo of the exact one. ' : ''}
-        {p.price ? 'Our price, per piece. ' : ''}
+        {p.price ? (p.online ? 'This is what the model sells for online; our own rate may differ. ' : 'Our price, per piece. ') : ''}
         {p.mrp && !p.price ? `MRP as listed by ${p.brand ?? 'the maker'} for the model shown. ` : ''}
         Rates change with stock and quantity. Ask for the bulk rate.
       </p>

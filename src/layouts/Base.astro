@@ -16,12 +16,12 @@ const path = Astro.url.pathname;
 /* What the order list needs to know: one entry per product, and one per extra colour, each with
    its page address so the WhatsApp message can carry the product's picture. */
 const entries = products.flatMap((p) => [
-  { key: p.slug, name: fullTitle(p) + (p.colours ? `, ${p.colours[0].name.toLowerCase()}` : p.options ? `, ${p.options[0].name.toLowerCase()}` : ''), price: p.price ?? null, mrp: p.mrp ?? null, image: p.image, url: productUrl(p.slug), find: `${p.cat} ${p.series ?? ''} ${p.short} ${p.specs.flat().join(' ')}` },
+  { key: p.slug, name: fullTitle(p) + (p.colours ? `, ${p.colours[0].name.toLowerCase()}` : p.options ? `, ${p.options[0].name.toLowerCase()}` : ''), price: p.price ?? null, mrp: p.mrp ?? null, online: !!p.online, image: p.image, url: productUrl(p.slug), find: `${p.cat} ${p.series ?? ''} ${p.short} ${p.specs.flat().join(' ')}` },
   ...(p.options ?? []).slice(1).map((o) => ({ key: `${p.slug}-${o.id}`, name: `${fullTitle(p)}, ${o.name}`, price: o.price, mrp: o.mrp ?? null, image: p.image, url: productUrl(p.slug), find: `${p.cat} ${p.short}` })),
   ...(p.colours ?? []).slice(1).map((c) => ({ key: `${p.slug}-${c.id}`, name: `${fullTitle(p)}, ${c.name.toLowerCase()}`, price: p.price ?? null, mrp: p.mrp ?? null, image: c.image, url: productUrl(p.slug, c.id), find: `${p.cat} ${p.short}` })),
 ]);
 const thumbs = await Promise.all(entries.map((e) => getImage({ src: e.image, width: 160, height: 160, fit: 'contain', format: 'webp', quality: 70 })));
-const catalog = entries.map((e, i) => ({ slug: e.key, name: e.name, price: e.price, mrp: e.mrp, url: e.url, find: e.find, thumb: thumbs[i].src }));
+const catalog = entries.map((e, i) => ({ slug: e.key, name: e.name, price: e.price, mrp: e.mrp, ...('online' in e && e.online && { online: true }), url: e.url, find: e.find, thumb: thumbs[i].src }));
 
 const business = {
   '@context': 'https://schema.org',

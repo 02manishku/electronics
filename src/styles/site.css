@@ -88,7 +88,7 @@ ul { list-style: none; }
 .row h3 { font-size: clamp(1.25rem, 1.7vw, 1.6rem); font-weight: 700; letter-spacing: -.025em; padding-top: 10px; }
 .row p { max-width: 31ch; margin: 8px 0 18px; }
 .specs { display: flex; flex-wrap: wrap; gap: 6px clamp(24px, 5vw, 70px); }
-.specs span span { margin-left: .5em; }
+.specs span span + span { margin-left: .5em; }
 .series .btn { max-width: 740px; margin-top: 18px; }
 .stage { position: sticky; top: calc(var(--nav) + 16px); height: calc(100vh - var(--nav) - 32px); height: calc(100svh - var(--nav) - 32px); background: var(--tile); overflow: hidden; }
 .stage img { width: 100%; height: 100%; object-fit: contain; transition: opacity .25s; }
@@ -443,7 +443,7 @@ html { scrollbar-gutter: stable; }
 .price-tag__ask { font-size: 11px; font-weight: 500; letter-spacing: .07em; text-transform: uppercase; color: var(--dim); }
 .price-tag--tile { margin-top: 8px; min-height: 36px; padding-right: 84px; }
 .price-tag--tile .price-tag__now { font-size: 17px; }
-.price-tag--row { margin: -6px 0 2px; }
+.price-tag--row { margin: 16px 0 2px; }
 .price-tag--row .price-tag__now { font-size: 18px; }
 .price-tag--page { margin: clamp(30px, 4vw, 56px) 0 18px; gap: 8px 14px; }
 .price-tag--page .price-tag__now { font-size: clamp(2.4rem, 4vw, 4rem); font-weight: 700; letter-spacing: -.04em; line-height: 1; }
@@ -638,3 +638,6 @@ html { scrollbar-gutter: stable; }
 .visit:has(> .film-loop.is-on) > video { opacity: 0; }
 /* Safari draws its own play button on a video it has refused to start */
 [data-film]::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; }
+
+.price-tag__online { flex-basis: 100%; font-size: 12px; line-height: 1.35; color: var(--dim); }
+.price-tag--page .price-tag__online { font-size: 14px; }

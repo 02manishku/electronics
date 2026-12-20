@@ -3,7 +3,7 @@
    beside it and the saving as a percentage. With only an MRP it shows the MRP and asks for the
    shop's price; with neither, "Price on request". Nothing is shown that the data does not hold. */
 import { rupees, discount, type Product } from '../data/products';
-interface Props { p: Pick<Product, 'price' | 'mrp'>; size?: 'tile' | 'page' | 'row' }
+interface Props { p: Pick<Product, 'price' | 'mrp' | 'online'>; size?: 'tile' | 'page' | 'row' }
 const { p, size = 'tile' } = Astro.props;
 const off = discount(p);
 ---
@@ -26,4 +26,5 @@ const off = discount(p);
   ) : (
     <span class="price-tag__ask">Price on request</span>
   )}
+  {p.price && p.online && <span class="price-tag__online">{size === 'page' ? 'Online price. Ask for our rate.' : 'Online price'}</span>}
 </div>

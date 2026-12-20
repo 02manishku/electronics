@@ -559,7 +559,7 @@ function cart() {
       const it = bySlug.get(slug);
       n += 1;
       if (it.price) sum += it.price * qty;
-      lines.push(`${n}. ${it.name} x ${qty}${it.price ? ` (${inr(it.price)} each)` : ' (price on request)'}`);
+      lines.push(`${n}. ${it.name} x ${qty}${it.price ? ` (${inr(it.price)} each${it.online ? ' online, please tell me your rate' : ''})` : ' (price on request)'}`);
       if (it.url) lines.push(it.url);
     });
     if (sum) lines.push('', `Indicative total: ${inr(sum)}`);
@@ -590,7 +590,7 @@ function cart() {
       const img = make('img');
       img.src = it.thumb; img.alt = ''; img.width = 72; img.height = 72;
       const text = make('div');
-      text.append(make('h3', '', it.name), make('p', '', it.price ? `${inr(it.price)} each` : 'Price on request'));
+      text.append(make('h3', '', it.name), make('p', '', it.price ? `${inr(it.price)} each${it.online ? ' (online price)' : ''}` : 'Price on request'));
       const qtyBox = make('div', 'qty');
       qtyBox.setAttribute('role', 'group');
       qtyBox.setAttribute('aria-label', `Quantity of ${it.name}`);
