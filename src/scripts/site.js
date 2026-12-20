@@ -337,7 +337,7 @@ function motion() {
     });
 
     /* photographs drift a little slower than the page */
-    if (!touch) document.querySelectorAll('.band > img, .visit > video').forEach((el) => {
+    if (!touch) document.querySelectorAll('.band > img').forEach((el) => {
       gsap.fromTo(el, { yPercent: -9, scale: 1.2 }, { yPercent: 9, scale: 1.2, ease: 'none', scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
     });
 

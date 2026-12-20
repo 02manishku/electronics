@@ -372,5 +372,10 @@ export const shop = {
   pin: '110086',
   instagram: 'https://www.instagram.com/gargelectricals',
   facebook: 'https://www.facebook.com/gargelectricals1999',
-  maps: 'https://www.google.com/maps/search/?api=1&query=Garg+Electricals+A-56+Budh+Vihar+Delhi+110086',
+/* the shop's own listing on Google Maps */
+  maps: 'https://maps.app.goo.gl/8HbCdUzMiuX49zCa9',
+  directions: 'https://www.google.com/maps/dir/?api=1&destination=Garg+Electricals-+Havells%2C+Budh+Vihar%2C+Delhi&destination_place_id=ChIJv2QQY6EGDTkR_dxPTU-Fzyc',
+  mapEmbed: 'https://maps.google.com/maps?cid=2868658063304285437&hl=en&z=16&output=embed',
+  lat: 28.7075999,
+  lng: 77.0832079,
 };

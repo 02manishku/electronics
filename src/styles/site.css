@@ -125,9 +125,8 @@ ul { list-style: none; }
 
 /* ── visit: the film behind the address ── */
 .visit { position: relative; color: #fff; background: #0b0b0b; padding: clamp(60px, 8vw, 120px) var(--pad) var(--pad); overflow: hidden; }
-.visit > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .5; }
 .visit > * { position: relative; }
-.visit__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--pad); margin-top: clamp(80px, 16vw, 260px); padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, .3); }
+.visit__grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(26px, 3vw, 44px) var(--pad); margin-top: auto; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, .3); }
 .visit__grid .label { display: block; margin-bottom: 14px; opacity: .7; }
 .visit__grid p { font-size: clamp(1.1rem, 1.5vw, 1.45rem); font-weight: 500; letter-spacing: -.02em; line-height: 1.2; }
 @media (hover: hover) and (pointer: fine) { .visit__grid a:hover { text-decoration: underline; text-underline-offset: 4px; } }
@@ -259,7 +258,6 @@ html.js:not(.is-in) .hero h1, html.js:not(.is-in) .hero__foot { visibility: hidd
   .range__lines { font-size: clamp(2.8rem, 13vw, 4.6rem); }
 
   .visit { padding-top: 72px; padding-bottom: 16px; }
-  .visit__grid { margin-top: 26vh; }
   .visit__grid p { font-size: 1.1rem; }
 
 
@@ -630,12 +628,9 @@ html { scrollbar-gutter: stable; }
 .lights > .hero__row { z-index: 1; }
 
 /* ── Low Power Mode: the film as a moving picture, over the poster ── */
-.hero > .film-loop, .visit > .film-loop { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .5s; }
+.hero > .film-loop { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .5s; }
 .hero > .film-loop.is-on { opacity: 1; }
-.visit > .film-loop.is-on { opacity: .5; }
 .film-loop img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 40%; }
-.visit > .film-loop img { object-position: 50% 50%; }
-.visit:has(> .film-loop.is-on) > video { opacity: 0; }
 /* Safari draws its own play button on a video it has refused to start */
 [data-film]::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; }
 
@@ -644,3 +639,35 @@ html { scrollbar-gutter: stable; }
 
 /* an open panel keeps the page behind it still */
 html.cart-open, html.menu-open { overflow: hidden; }
+
+/* ── the showroom: its real front and walls, and a live map ── */
+.visit__top { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 64px); align-items: stretch; }
+.visit__text { display: flex; flex-direction: column; gap: clamp(40px, 5vw, 72px); }
+.visit__text .visit__actions { margin-top: 0; }
+.visit figure { margin: 0; overflow: hidden; background: #161616; }
+.visit figure img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.visit__front { aspect-ratio: 4 / 5; }
+.visit__front img { object-position: 50% 78%; }
+.visit__shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+.visit__shots figure { aspect-ratio: 4 / 3; }
+.map { position: relative; background: #1a1a1a; }
+.map iframe { display: block; width: 100%; height: clamp(320px, 34vw, 480px); border: 0; }
+.map__open { position: absolute; right: 12px; top: 12px; padding: 14px 18px; background: #fff; color: #111; box-shadow: 0 6px 20px rgba(0, 0, 0, .22); transition: background .2s, color .2s; }
+@media (hover: hover) and (pointer: fine) { .map__open:hover { background: #111; color: #fff; } }
+.visit__map { margin-top: 12px; }
+.footer__map { margin-top: clamp(40px, 5vw, 72px); }
+.footer__map iframe { height: clamp(260px, 24vw, 360px); }
+.sheet__map, .pdp__place a { text-decoration: underline; text-underline-offset: 4px; }
+.pdp__place { margin-top: 16px; font-size: 14.5px; }
+@media (max-width: 900px) {
+  .visit__top { grid-template-columns: 1fr; }
+  .visit__front { order: -1; margin: 0 calc(var(--pad) * -1); }
+  .visit__shots { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin: 12px calc(var(--pad) * -1) 0; padding: 0 var(--pad); scroll-padding: 0 var(--pad); scrollbar-width: none; }
+  .visit__shots::-webkit-scrollbar { display: none; }
+  .visit__shots figure { flex: 0 0 78%; scroll-snap-align: start; }
+  .map iframe { height: 340px; }
+  .sheet__map { display: inline-block; padding: 8px 0; }
+}
+
+/* on phones Google shows its own "Open in Maps" on the map */
+@media (max-width: 900px) { .map__open { display: none; } }

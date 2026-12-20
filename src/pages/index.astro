@@ -6,6 +6,11 @@ import Price from '../components/Price.astro';
 import { products, categories, bySlug, rupees, shop, orderLink, productUrl, title } from '../data/products';
 import room from '../assets/room.png';
 import kitchen from '../assets/kitchen.png';
+import Map from '../components/Map.astro';
+import front from '../assets/showroom/front-night.jpg';
+import shelves from '../assets/showroom/shelves.jpg';
+import switches from '../assets/showroom/switches.jpg';
+import fansWall from '../assets/showroom/fans.jpg';
 
 const series = ['deep-cob-12w-rose-gold', 'deep-cob-12w-gun-black', 'deep-cob-18w-white', 'linear-10w-5-eye'].map(bySlug);
 const stage = await Promise.all(series.map((p) => getImage({ src: p.image, width: 1200, format: 'webp', quality: 82 })));
@@ -216,17 +221,27 @@ const prices = [
   </section>
 
   <section class="visit" id="visit">
-    <video muted loop playsinline preload="none" poster="/media/ceiling-poster.jpg" aria-hidden="true" data-film="ceiling"></video>
-    <h2 class="giant">Visit the<br>showroom.</h2>
-    <div class="visit__grid">
-      <div><span class="label">Address</span><p>{shop.street}<br>{shop.city} {shop.pin}</p></div>
-      <div><span class="label">Hours</span><p>Tuesday to Sunday<br>10 am to 9 pm</p></div>
-      <div><span class="label">Phone</span><p><a href={`tel:${shop.phone}`}>{shop.phoneDisplay}</a></p></div>
-      <div><span class="label">Delivery</span><p>Across India,<br>booked on WhatsApp</p></div>
+    <div class="visit__top">
+      <div class="visit__text">
+        <h2 class="giant">Visit the<br>showroom.</h2>
+        <div class="visit__grid">
+          <div><span class="label">Address</span><p><a href={shop.maps} target="_blank" rel="noopener">{shop.street}<br>{shop.city} {shop.pin}</a></p></div>
+          <div><span class="label">Hours</span><p>Tuesday to Sunday<br>10 am to 9 pm</p></div>
+          <div><span class="label">Phone</span><p><a href={`tel:${shop.phone}`}>{shop.phoneDisplay}</a></p></div>
+          <div><span class="label">Delivery</span><p>Across India,<br>booked on WhatsApp</p></div>
+        </div>
+        <div class="visit__actions">
+          <a class="btn btn--white label" href={shop.directions} target="_blank" rel="noopener">Get directions</a>
+          <a class="btn btn--on-dark label" href={shop.maps} target="_blank" rel="noopener">View location</a>
+        </div>
+      </div>
+      <figure class="visit__front"><Image src={front} alt="The Garg Electricals building in Budh Vihar at night, its sign and brand boards lit up" widths={[560, 900, 1340]} sizes="(max-width: 900px) 100vw, 42vw" loading="lazy" quality={80} /></figure>
     </div>
-    <div class="visit__actions">
-      <button class="btn btn--white label" type="button" data-cart-open>Open your order list</button>
-      <a class="btn btn--on-dark label" href={shop.maps} target="_blank" rel="noopener">Get directions</a>
+    <div class="visit__shots">
+      <figure><Image src={shelves} alt="Shelves of geysers, induction cooktops and kitchen appliances inside the showroom" widths={[480, 800, 1200]} sizes="(max-width: 900px) 78vw, 33vw" loading="lazy" quality={78} /></figure>
+      <figure><Image src={switches} alt="A wall of modular switch plates from Havells and other brands" widths={[480, 800, 1200]} sizes="(max-width: 900px) 78vw, 33vw" loading="lazy" quality={78} /></figure>
+      <figure><Image src={fansWall} alt="Ceiling fan blades in many colours on the showroom wall" widths={[480, 800, 1200]} sizes="(max-width: 900px) 78vw, 33vw" loading="lazy" quality={78} /></figure>
     </div>
+    <Map class="visit__map" />
   </section>
 </Base>

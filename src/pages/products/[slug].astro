@@ -114,6 +114,7 @@ const jsonld = {
         <a class="btn label" href={orderLink(named, pageUrl)} data-ask={full}>Ask about this on WhatsApp</a>
         {p.reel && <a class="btn label" href={p.reel} target="_blank" rel="noopener">Watch the reel on Instagram</a>}
       </div>
+      <p class="pdp__place">See it at the showroom: {shop.street}, {shop.city}. <a href={shop.maps} target="_blank" rel="noopener">View location</a></p>
       <p class="pdp__note">
         {p.reference ? 'The picture shows the type of product; ask us for a photo of the exact one. ' : ''}
         {p.price ? (p.online ? 'This is what the model sells for online; our own rate may differ. ' : 'Our price, per piece. ') : ''}

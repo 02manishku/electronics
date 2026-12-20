@@ -5,6 +5,7 @@ import '@fontsource-variable/host-grotesk';
 import '../styles/site.css';
 import { shop, products, orderLink, productUrl, title as fullTitle } from '../data/products';
 import Reviews from '../components/Reviews.astro';
+import Map from '../components/Map.astro';
 
 interface Props { title: string; description: string; image?: string; jsonld?: object | object[]; over?: boolean; canonicalPath?: string; reviews?: boolean }
 const { title, description, image = '/share.jpg', jsonld, over = false, canonicalPath, reviews = true } = Astro.props;
@@ -33,6 +34,9 @@ const business = {
   foundingDate: '1999',
   image: ogImage.href,
   address: { '@type': 'PostalAddress', streetAddress: shop.street, addressLocality: shop.city, postalCode: shop.pin, addressCountry: 'IN' },
+  geo: { '@type': 'GeoCoordinates', latitude: shop.lat, longitude: shop.lng },
+  hasMap: shop.maps,
+  openingHoursSpecification: { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens: '10:00', closes: '21:00' },
   sameAs: [shop.instagram, shop.facebook],
 };
 const ld = [business, ...(jsonld ? [jsonld].flat() : [])];
@@ -100,7 +104,7 @@ const ld = [business, ...(jsonld ? [jsonld].flat() : [])];
     <a href={shop.instagram} target="_blank" rel="noopener" style="--i: 3"><span>Instagram</span></a>
   </nav>
   <div class="sheet__foot">
-    <p>{shop.street}, {shop.city} {shop.pin}<br>Tuesday to Sunday, 10 am to 9 pm</p>
+    <p>{shop.street}, {shop.city} {shop.pin}<br>Tuesday to Sunday, 10 am to 9 pm<br><a class="sheet__map" href={shop.maps} target="_blank" rel="noopener">View location on Google Maps</a></p>
     <a class="btn btn--fill label" href={orderLink()}>Message us on WhatsApp</a>
     <a class="btn label" href={`tel:${shop.phone}`}>Call {shop.phoneDisplay}</a>
   </div>
@@ -122,7 +126,8 @@ const ld = [business, ...(jsonld ? [jsonld].flat() : [])];
       <ul>
         <li>{shop.street}</li>
         <li>{shop.city} {shop.pin}</li>
-        <li><a href={shop.maps} target="_blank" rel="noopener">Get directions</a></li>
+        <li><a href={shop.maps} target="_blank" rel="noopener">View location</a></li>
+        <li><a href={shop.directions} target="_blank" rel="noopener">Get directions</a></li>
       </ul>
     </div>
     <div>
@@ -154,6 +159,7 @@ const ld = [business, ...(jsonld ? [jsonld].flat() : [])];
       </ul>
     </div>
   </div>
+  {!over && <Map class="footer__map" />}
   <p class="footer__word" aria-hidden="true" data-letters>Garg Electricals</p>
   <p class="footer__legal label"><span>© {new Date().getFullYear()} Garg Electricals</span><span>Wholesale lighting since 1999</span><a href="#main">Back to top ↑</a></p>
 </footer>
