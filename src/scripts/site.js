@@ -905,27 +905,75 @@ async function bestFilmFormat() {
   return filmFormat;
 }
 
+/* Safari in Low Power Mode (iPhone, iPad and MacBook) refuses to start any video by itself, sound or
+   no sound. Moving pictures are not video, so the same film then runs as one, laid over the poster.
+   The first tap, which Safari does accept as a start, hands over to the real film. */
+function movingPicture(video) {
+  if (video.filmLoop) return;
+  const name = video.dataset.film;
+  const size = innerHeight > innerWidth ? 'tall' : 'wide';
+  const picture = document.createElement('picture');
+  picture.className = 'film-loop';
+  picture.setAttribute('aria-hidden', 'true');
+  const avif = document.createElement('source');
+  avif.type = 'image/avif';
+  avif.srcset = `/media/${name}-loop-${size}.avif`;
+  const img = document.createElement('img');
+  img.alt = '';
+  img.decoding = 'async';
+  img.addEventListener('load', () => picture.classList.add('is-on'), { once: true });
+  img.addEventListener('error', () => { if (avif.isConnected) avif.remove(); });   // Safari too old for a moving AVIF
+  picture.append(avif, img);
+  img.src = `/media/${name}-loop.webp`;
+  video.after(picture);
+  video.filmLoop = picture;
+  video.addEventListener('playing', () => { picture.remove(); video.filmLoop = null; }, { once: true });
+}
+
 function film() {
   const videos = [...document.querySelectorAll('[data-film]')];
   if (!videos.length || reduced || (navigator.connection && navigator.connection.saveData)) return;
+  const onScreen = new Set();
+
+  const play = async (video) => {
+    video.muted = true;   // a page swapped in without a reload can lose this, and Safari needs it
+    try {
+      await video.play();
+    } catch (err) {
+      if (err && err.name === 'NotAllowedError' && onScreen.has(video)) movingPicture(video);
+    }
+  };
+
   const io = new IntersectionObserver((entries) => {
     entries.forEach(async (entry) => {
       const video = entry.target;
-      if (!entry.isIntersecting) { video.pause(); return; }
+      if (!entry.isIntersecting) { onScreen.delete(video); video.pause(); return; }
+      onScreen.add(video);
       if (!video.getAttribute('src')) {
         const name = video.dataset.film;
         const format = await bestFilmFormat();
-        video.addEventListener('error', () => {
-          if (!video.src.endsWith('-h264.mp4')) { video.src = `/media/${name}-h264.mp4`; video.play().catch(() => {}); }
-        }, { once: true });
-        video.src = `/media/${name}-${format}.mp4`;
+        if (!video.getAttribute('src')) {
+          video.addEventListener('error', () => {
+            if (!video.src.endsWith('-h264.mp4')) { video.src = `/media/${name}-h264.mp4`; play(video); }
+          }, { once: true });
+          video.src = `/media/${name}-${format}.mp4`;
+        }
       }
-      const p = video.play();
-      if (p && p.catch) p.catch(() => {});
+      if (onScreen.has(video)) play(video);
     });
   }, { rootMargin: '300px 0px' });
   videos.forEach((v) => io.observe(v));
-  cleanups.push(() => io.disconnect());
+
+  // a tap, or coming back to the tab (perhaps with Low Power Mode now off), tries the film again
+  const again = () => { if (!document.hidden) onScreen.forEach((v) => { if (v.paused) play(v); }); };
+  const taps = ['touchend', 'click', 'keydown'];
+  taps.forEach((t) => document.addEventListener(t, again, { passive: true }));
+  document.addEventListener('visibilitychange', again);
+  cleanups.push(() => {
+    io.disconnect();
+    taps.forEach((t) => document.removeEventListener(t, again));
+    document.removeEventListener('visibilitychange', again);
+  });
 }
 
 /* The phone's order bar: in once the first screen has gone, out while the page's own order buttons show. */
