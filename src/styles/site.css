@@ -188,7 +188,13 @@ ul { list-style: none; }
 /* ── motion: word masks, first paint, page changes ── */
 .w { display: inline-block; overflow: hidden; vertical-align: top; padding: .12em .05em .16em; margin: -.12em -.05em -.16em; }
 .w > span { display: inline-block; will-change: transform; }
-html.js:not(.is-in) .hero h1, html.js:not(.is-in) .hero__foot { visibility: hidden; }
+html.js:not(.is-in) .hero h1, html.js:not(.is-in) .lights .hero__foot { visibility: hidden; }
+/* movement only, never faded: the text can be read from the first paint */
+@media (prefers-reduced-motion: no-preference) {
+  .hero .hero__foot > * { animation: foot-in 1s cubic-bezier(.2, .7, .1, 1) backwards; }
+  .hero .hero__foot > * + * { animation-delay: .08s; }
+}
+@keyframes foot-in { from { transform: translateY(26px); } }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .45s; }
 ::view-transition-group(*) { animation-duration: .7s; animation-timing-function: cubic-bezier(.2, .7, .1, 1); }
 
@@ -319,9 +325,9 @@ html.js:not(.is-in) .hero h1, html.js:not(.is-in) .hero__foot { visibility: hidd
 .cart__item img { width: 72px; height: 72px; background: var(--tile); object-fit: contain; }
 .cart__item h3 { font-size: 16px; font-weight: 700; letter-spacing: -.015em; line-height: 1.2; }
 .cart__item p { color: var(--dim); font-size: 14px; margin-top: 2px; }
-.cart__item .qty { grid-template-columns: 36px 30px 36px; min-height: 36px; border-color: var(--line); }
-.cart__item .qty button { min-height: 36px; }
-.cart__remove { grid-column: 2 / -1; justify-self: start; color: var(--dim); text-decoration: underline; text-underline-offset: 3px; font-size: 13px; margin-top: -6px; padding: 4px 0; }
+.cart__item .qty { grid-template-columns: 42px 28px 42px; min-height: 44px; border-color: var(--line); }
+.cart__item .qty button { min-height: 42px; }
+.cart__remove { grid-column: 2 / -1; justify-self: start; color: var(--dim); text-decoration: underline; text-underline-offset: 3px; font-size: 14px; margin: -14px 0 -8px; padding: 11px 12px 11px 0; }
 .cart__empty { flex: 1; display: grid; align-content: start; gap: 10px; padding-top: 22px; }
 .cart__empty p { max-width: 34ch; margin-bottom: 12px; }
 .cart__foot { display: grid; gap: 12px; padding-top: 14px; border-top: 1px solid var(--ink); }

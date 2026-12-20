@@ -2,6 +2,7 @@
 import { ClientRouter } from 'astro:transitions';
 import { getImage } from 'astro:assets';
 import '@fontsource-variable/host-grotesk';
+import font from '@fontsource-variable/host-grotesk/files/host-grotesk-latin-wght-normal.woff2?url';
 import '../styles/site.css';
 import { shop, products, orderLink, productUrl, title as fullTitle } from '../data/products';
 import Reviews from '../components/Reviews.astro';
@@ -63,6 +64,7 @@ const ld = [business, ...(jsonld ? [jsonld].flat() : [])];
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="format-detection" content="telephone=no">
 <ClientRouter />
+<link rel="preload" as="font" type="font/woff2" href={font} crossorigin>
 {over && <link rel="preload" as="image" href="/media/downlight-poster.jpg" fetchpriority="high">}
 <script is:inline>
   var root = document.documentElement;

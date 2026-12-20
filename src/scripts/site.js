@@ -128,12 +128,26 @@ function lightsOn(hero, img, words) {
 }
 
 /* The first screen: the film settles and the headline rises word by word. */
-function entrance(hero, words) {
-  return gsap.timeline({ defaults: { ease: EASE } })
+function entrance(hero, words, replay = true) {
+  const tl = gsap.timeline({ defaults: { ease: EASE } })
     .fromTo(hero.querySelector('.hero__film'), { scale: 1.14 }, { scale: 1, duration: 2.4, ease: 'power3.out' }, 0)
     .fromTo(words, { yPercent: 112 }, { yPercent: 0, duration: 1.3, stagger: 0.09 }, 0.25)
-    .fromTo(hero.querySelectorAll('.hero__foot > *'), { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 1, stagger: 0.1 }, 0.75)
     .fromTo('.nav > *', { y: -14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, stagger: 0.06, clearProps: 'transform' }, 0.5);
+  // on arrival the stylesheet brings the text in, so it never waits for this script
+  if (replay) tl.fromTo(hero.querySelectorAll('.hero__foot > *'), { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 1, stagger: 0.1 }, 0.75);
+  return tl;
+}
+
+/* Run once, when the element is within a screen of view (and the page itself has loaded). */
+function near(target, run) {
+  const io = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    io.disconnect();
+    if (document.readyState === 'complete') run();
+    else addEventListener('load', run, { once: true });
+  }, { rootMargin: '100% 0px' });
+  io.observe(target);
+  cleanups.push(() => io.disconnect());
 }
 
 let disarm = null;
@@ -219,7 +233,7 @@ function stageSwap() {
     list.classList.add('has-active');
     const next = row.dataset.stageSrc;
     if (img.getAttribute('src') === next) return;
-    const swap = () => { img.src = next; img.alt = row.dataset.stageAlt || ''; };
+    const swap = () => { img.srcset = row.dataset.stageSrcset || ''; img.src = next; img.alt = row.dataset.stageAlt || ''; };
     gsap.killTweensOf(img);
     if (reduced) { swap(); gsap.set(img, { opacity: 1, scale: 1 }); return; }
     // the new picture goes in at once and settles; no step can leave the tile empty
@@ -230,9 +244,13 @@ function stageSwap() {
   rows.forEach((row) => {
     row.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(row); });
     row.addEventListener('focusin', () => show(row));
-    const warm = new Image();   // have every picture ready, so a swap never waits on the network
-    warm.src = row.dataset.stageSrc;
   });
+  near(stage, () => rows.forEach((row) => {   // every picture ready, so a swap never waits on the network
+    const warm = new Image();
+    warm.sizes = img.sizes;
+    warm.srcset = row.dataset.stageSrcset || '';
+    warm.src = row.dataset.stageSrc;
+  }));
 
   let queued = false;
   const pick = () => {
@@ -294,7 +312,7 @@ function motion() {
   ctx = gsap.context(() => {
     const hero = document.querySelector('.hero');
     if (hero) {
-      entrance(hero, splitWords(hero.querySelector('h1')));
+      entrance(hero, splitWords(hero.querySelector('h1')), false);
       gsap.to(hero.querySelector('.hero__film'), { yPercent: 14, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
       gsap.to(hero.querySelector('.hero__row'), { yPercent: -12, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
     }
@@ -724,9 +742,10 @@ function swatches() {
     const stage = scope.querySelector('[data-colour-stage] img, [data-pdp-stage] img');
     const label = group.querySelector('[data-swatch-name]');
     const onPage = !!document.querySelector('[data-pdp-stage]') && scope === document;
+    near(group, () => group.querySelectorAll('[data-swatch]').forEach((sw) => {
+      new Image().src = sw.dataset.swatchSrc;   // every finish ready, so a tap never waits on the network
+    }));
     group.querySelectorAll('[data-swatch]').forEach((sw) => {
-      const pre = new Image();   // every finish ready, so a tap never waits on the network
-      pre.src = sw.dataset.swatchSrc;
       sw.addEventListener('click', (e) => {
         e.preventDefault();
         group.querySelectorAll('[data-swatch]').forEach((o) => {
@@ -825,14 +844,17 @@ function reviews() {
   };
 
   /* bring `base` to the value that puts card `target` (an unwrapped position) in front */
+  let goal = 0;
   const settle = (target, quick) => {
     if (tween) tween.kill();
+    goal = target;
     const to = target - scrolled;
     if (reduced) { state.base = to; render(); return; }
     tween = gsap.to(state, { base: to, duration: quick ? 0.45 : 0.8, ease: 'power3.out', onUpdate: render });
   };
   const settleNearest = () => settle(Math.round(pos()));
-  const step = (k) => settle(Math.round(pos()) + k, true);
+  // a second quick tap counts on from where the first one is heading
+  const step = (k) => settle((tween && tween.isActive() ? goal : Math.round(pos())) + k, true);
 
   box.querySelector('[data-reviews-prev]').addEventListener('click', () => step(-1));
   box.querySelector('[data-reviews-next]').addEventListener('click', () => step(1));

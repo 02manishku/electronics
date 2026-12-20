@@ -9,7 +9,7 @@ import kitchen from '../assets/kitchen.png';
 import Map from '../components/Map.astro';
 
 const series = ['deep-cob-12w-rose-gold', 'deep-cob-12w-gun-black', 'deep-cob-18w-white', 'linear-10w-5-eye'].map(bySlug);
-const stage = await Promise.all(series.map((p) => getImage({ src: p.image, width: 1200, format: 'webp', quality: 82 })));
+const stage = await Promise.all(series.map((p) => getImage({ src: p.image, width: 1200, widths: [750, 1200], format: 'webp', quality: 82 })));
 const band = ['cylinder-cob-12w', 'tilt-spot-rose-gold'].map(bySlug);
 const lightingCats = ['Recessed', 'Surface', 'Panels', 'Strips & Ropes', 'Outdoor'] as const;
 // Lakzen has its own section straight after this grid, so its products are not repeated here
@@ -64,7 +64,7 @@ const prices = [
         {series.map((p, i) => (
           <li class="rows__item">
             <button class="row__add label" type="button" data-add={p.slug} aria-label={`Add ${p.name} to your order list`}>Add</button>
-            <a class="row" href={`/products/${p.slug}/`} data-stage-src={stage[i].src} data-stage-alt={p.alt}>
+            <a class="row" href={`/products/${p.slug}/`} data-stage-src={stage[i].src} data-stage-srcset={stage[i].srcSet.attribute} data-stage-alt={p.alt}>
               <div class="row__thumb"><Image src={p.image} alt="" width={300} height={365} fit="contain" quality={72} /></div>
               <div>
                 <h3>{p.brand && <span class="tile__brand">{p.brand}</span>} {p.name}</h3>
@@ -81,7 +81,7 @@ const prices = [
       <a class="btn label" href="/lighting/#Recessed">View all recessed lights</a>
     </div>
     <figure class="stage" data-stage>
-      <img src={stage[0].src} alt={series[0].alt} width="1200" height="1200">
+      <img src={stage[0].src} srcset={stage[0].srcSet.attribute} sizes="(max-width: 900px) 45vh, 50vw" alt={series[0].alt} width="1200" height="1200" fetchpriority="low">
     </figure>
   </section>
 
