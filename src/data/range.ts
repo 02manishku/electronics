@@ -102,7 +102,7 @@ const strip = (leds: number, mrp: number, price: number): Product => ({
   short: `5 metre strip, ${leds} LED, runs on a 12V driver`,
   body: [`A 5 metre LED strip, ${leds} LED, for coves, shelves and false ceilings. It runs on 12V and needs a driver.`],
   specs: [['Density', `${leds} LED`], ['Length', '5 m'], ['Input', '12V, driver needed']],
-  mrp, price, image: tile('strip-12v'), alt: 'Roll of 12V LED strip', reference: true,
+  mrp, price, ...(leds === 240 ? { image: tile('strip-12v-240'), alt: 'Reel of 12V LED strip with 240 LEDs' } : { image: tile('strip-12v'), alt: 'Roll of 12V LED strip', reference: true }),
 });
 
 export const range: Product[] = [
@@ -206,9 +206,21 @@ export const range: Product[] = [
     mrp: 5000, price: 2200, image: tile('rope-smd-box'), alt: 'Lakzen LED rope light box',
   },
   rope('lakzen-rope-light-ip66-50m', 'Lakzen', 5000, 2500),
-  rope('orient-rope-light-ip66-50m', 'Orient', 15000, 3000),
-  rope('philips-rope-light-ip66-50m', 'Philips', 11000, 3700),
-  rope('neoun-rope-light-ip66-50m', 'Neoun', undefined, 1100),
+  {
+    ...rope('orient-rope-light-ip66-50m', 'Orient', 15000, 3000), name: 'Joylite LED rope light, 50 m',
+    short: '120 LED per metre, IP65, warm white, 50 metre roll',
+    body: ['A 50 metre roll of warm white rope light with 120 LEDs per metre, rated IP65 for indoor and outdoor use. It plugs straight in.'],
+    specs: [['Density', '120 LED per metre'], ['Length', '50 m'], ['Light', 'Warm white'], ['Rating', 'IP65']],
+    image: tile('orient-joylite-rope'), alt: 'Orient Joylite LED rope light and its box',
+  },
+  {
+    ...rope('philips-rope-light-ip66-50m', 'Philips', 10999, 3700), name: 'Marathon Ultra rope light, 50 m',
+    short: '120 LED per metre, IP65, 50 metre roll',
+    body: ['A 50 metre roll of Philips Marathon Ultra rope light with 120 LEDs per metre, rated IP65 for outdoor use. Cut it and shape it to fit.'],
+    specs: [['Density', '120 LED per metre'], ['Length', '50 m'], ['Rating', 'IP65']],
+    mrpSource: 'in.shop.lighting.philips.com, Marathon Ultra', image: tile('philips-marathon-box'), alt: 'Philips Marathon Ultra LED rope light box', reference: undefined,
+  },
+  { ...rope('nueon-rope-light-ip66-50m', 'Nueon', undefined, 1100), image: tile('nueon-rope-box'), alt: 'Nueon 220V SMD LED rope light box', reference: undefined },
   // Wires, drivers and extension board
   wire('0.75', 1850, 900),
   wire('1', 2450, 1200),

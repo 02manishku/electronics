@@ -1,10 +1,11 @@
 import type { ImageMetadata } from 'astro';
 import { range } from './range';
+import { december } from './december';
 import deepRose from '../assets/tiles/deep-rosegold.png';
 import deepBlack from '../assets/tiles/deep-black.png';
 import deepWhite from '../assets/tiles/deep-white.png';
 import linear from '../assets/tiles/linear.png';
-import tilt from '../assets/tiles/tilt.png';
+import tilt from '../assets/tiles/lakzen-tilt-spot.jpg';
 import cylinder from '../assets/tiles/cylinder.png';
 import strip from '../assets/tiles/strip.png';
 import fan from '../assets/tiles/fan.png';
@@ -13,7 +14,11 @@ import fanGold from '../assets/tiles/fan-gold.png';
 import fanBrown from '../assets/tiles/fan-brown.png';
 import flood60 from '../assets/tiles/lakzen-flood-60.png';
 import flood120 from '../assets/tiles/lakzen-flood-120.png';
-import hexa from '../assets/tiles/lakzen-hexa.png';
+import hexa from '../assets/tiles/hexa-whitegold.jpg';
+import hexaWhiteBlack from '../assets/tiles/hexa-whiteblack.jpg';
+import hexaWhite from '../assets/tiles/hexa-white.jpg';
+import hexaBlackRose from '../assets/tiles/hexa-blackrose.jpg';
+import hexaBlack from '../assets/tiles/hexa-black.jpg';
 import wire from '../assets/tiles/lakzen-wire.png';
 import gCare from '../assets/tiles/geyser-crompton-care.png';
 import gDlx from '../assets/tiles/geyser-crompton-dlx.png';
@@ -27,7 +32,7 @@ import gEcoV from '../assets/tiles/geyser-ecolink-v.png';
 import gEcoH from '../assets/tiles/geyser-ecolink-h.png';
 import gShirley from '../assets/tiles/geyser-rs-shirley.png';
 
-export type Category = 'Recessed' | 'Surface' | 'Panels' | 'Strips & Ropes' | 'Outdoor' | 'Wires & Power' | 'Fans' | 'Water heaters';
+export type Category = 'Recessed' | 'Surface' | 'Panels' | 'Track & Spot' | 'Wall lights' | 'Strips & Ropes' | 'Outdoor' | 'Wires & Power' | 'Fans' | 'Chimneys' | 'Water heaters';
 
 /** A version of the same product with its own price, e.g. single colour or 3 in 1. The first is the default. */
 export interface Option { id: string; name: string; price: number; mrp?: number }
@@ -73,7 +78,7 @@ export interface Product {
 }
 
 /* The order the categories appear in on the filters */
-export const categories: Category[] = ['Recessed', 'Surface', 'Panels', 'Strips & Ropes', 'Outdoor', 'Wires & Power', 'Fans', 'Water heaters'];
+export const categories: Category[] = ['Recessed', 'Surface', 'Panels', 'Track & Spot', 'Wall lights', 'Strips & Ropes', 'Outdoor', 'Wires & Power', 'Fans', 'Chimneys', 'Water heaters'];
 
 const first: Product[] = [
   {
@@ -124,25 +129,32 @@ const first: Product[] = [
     reel: 'https://www.instagram.com/p/DgjXE4EIEdE',
   },
   {
-    slug: 'lakzen-hexa-led-spot', brand: 'Lakzen', name: 'Hexa LED spot light',
+    slug: 'lakzen-hexa-led-spot', brand: 'Lakzen', name: 'Hexa spot light 9W',
     cat: 'Recessed',
-    short: 'Round recessed spot light with a gold reflector, 2 year warranty',
+    short: 'Round 9W recessed spot, five finishes, 2 year guarantee',
     body: [
-      'A compact recessed LED spot light with a white trim and a deep gold reflector.',
-      'Energy saving, long life and low heat. 2 year warranty.',
+      'A 9W recessed LED spot light with the lens set deep in a faceted reflector. It fits a 3 inch cutout and a concealed box.',
+      'Five finishes. 2 year guarantee.',
     ],
-    specs: [['Type', 'Recessed spot'], ['Trim', 'White'], ['Reflector', 'Gold'], ['Warranty', '2 years']],
-    image: hexa, alt: 'Lakzen Hexa LED spot light with a gold reflector beside its box',
+    specs: [['Watts', '9W'], ['Cutout', '3 inch'], ['Finishes', '5'], ['Guarantee', '2 years']],
+    image: hexa, alt: 'Lakzen Hexa spot light, white with a gold reflector',
+    colours: [
+      { id: 'white-gold', name: 'White and gold', swatch: '#c99a3f', image: hexa, alt: 'Lakzen Hexa spot light, white with a gold reflector' },
+      { id: 'white-black', name: 'White and black', swatch: '#7c7d80', image: hexaWhiteBlack, alt: 'Lakzen Hexa spot light, white with a black reflector' },
+      { id: 'white', name: 'White', swatch: '#f5f5f3', image: hexaWhite, alt: 'Lakzen Hexa spot light, all white' },
+      { id: 'black-rose-gold', name: 'Black and rose gold', swatch: '#b06a44', image: hexaBlackRose, alt: 'Lakzen Hexa spot light, black with a rose gold reflector' },
+      { id: 'black', name: 'Black', swatch: '#1c1d20', image: hexaBlack, alt: 'Lakzen Hexa spot light, all black' },
+    ],
   },
   {
-    slug: 'tilt-spot-rose-gold', name: 'Tilt spotlight',
+    slug: 'tilt-spot-rose-gold', brand: 'Lakzen', name: 'Tilt cylinder light 20W',
     cat: 'Surface',
-    short: 'Surface spotlight, swivel head, rose gold reflector',
+    short: 'Surface cylinder, swivel head, rose gold reflector',
     body: [
-      'A surface-mounted spotlight with a head that swivels, so the light can be aimed at a wall, a shelf or a display.',
+      'A 20W surface-mounted cylinder light with a head that swivels, so the light can be aimed at a wall, a shelf or a display.',
       'Black body with a rose gold reflector.',
     ],
-    specs: [['Mount', 'Surface'], ['Head', 'Adjustable'], ['Reflector', 'Rose gold']],
+    specs: [['Watts', '20W'], ['Mount', 'Surface'], ['Head', 'Adjustable'], ['Reflector', 'Rose gold']],
     image: tilt, alt: 'Adjustable black surface spotlight with rose gold reflector',
   },
   {
@@ -306,7 +318,7 @@ const first: Product[] = [
     image: gHavells, alt: 'Havells vertical storage geyser engineered for hard water',
   },
   {
-    slug: 'ecolink-digital-geyser-vertical', brand: 'Ecolink', name: 'Digital geyser, vertical',
+    slug: 'ecolink-digital-geyser-vertical', brand: 'EcoLink', name: 'Digital geyser, vertical',
     cat: 'Water heaters',
     short: 'Vertical storage geyser with a touch panel',
     body: ['A vertical storage water heater with a digital touch panel.'],
@@ -314,7 +326,7 @@ const first: Product[] = [
     image: gEcoV, alt: 'Ecolink vertical digital storage geyser',
   },
   {
-    slug: 'ecolink-digital-geyser-square', brand: 'Ecolink', name: 'Digital geyser, square',
+    slug: 'ecolink-digital-geyser-square', brand: 'EcoLink', name: 'Digital geyser, square',
     cat: 'Water heaters',
     short: 'Square storage geyser with a touch panel',
     body: ['A square storage water heater with a digital touch panel.'],
@@ -332,7 +344,7 @@ const first: Product[] = [
 ];
 
 /* Lakzen first in each category, then the rest in the order they were added */
-const all = [...first, ...range];
+const all = [...first, ...range, ...december];
 export const products: Product[] = [...all.filter((p) => p.brand === 'Lakzen'), ...all.filter((p) => p.brand !== 'Lakzen')];
 
 /* "Brand name" plus "item name", as the client wants it everywhere */

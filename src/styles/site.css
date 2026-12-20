@@ -692,6 +692,7 @@ html.cart-open, html.menu-open { overflow: hidden; }
 }
 @media (max-width: 345px) { .nav { gap: 8px; } .nav__logo { font-size: 14.5px; } .nav__toggle, .nav__cta { padding: 0 8px; } .find__toggle { width: 38px; } }
 
+.heaters__all { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; display: inline-block; padding: 9px 0; margin: -9px 0; }
 /* on a tile the saving is already on the picture */
 .price-tag--tile .price-tag__off { display: none; }
 @media (max-width: 900px) {

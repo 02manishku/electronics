@@ -3,6 +3,7 @@ import { Image, getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Tile from '../components/Card.astro';
 import Price from '../components/Price.astro';
+import { december } from '../data/december';
 import { products, categories, bySlug, rupees, shop, orderLink, productUrl, title } from '../data/products';
 import room from '../assets/room.png';
 import kitchen from '../assets/kitchen.png';
@@ -13,7 +14,10 @@ const stage = await Promise.all(series.map((p) => getImage({ src: p.image, width
 const band = ['cylinder-cob-12w', 'tilt-spot-rose-gold'].map(bySlug);
 const lightingCats = ['Recessed', 'Surface', 'Panels', 'Strips & Ropes', 'Outdoor'] as const;
 // Lakzen has its own section straight after this grid, so its products are not repeated here
-const lighting = products.filter((p) => (lightingCats as readonly string[]).includes(p.cat) && p.brand !== 'Lakzen' && !p.reference);
+const isNew = new Set(december.map((p) => p.slug));
+const shown = products.filter((p) => (lightingCats as readonly string[]).includes(p.cat) && p.brand !== 'Lakzen' && !p.reference && !isNew.has(p.slug));
+// the rest of the range is on the products page; here new lights only complete the last row of four
+const lighting = [...shown, ...['up-down-wall-light', 'track-light', 'step-light'].map(bySlug).slice(0, (4 - (shown.length % 4)) % 4)];
 const fan = bySlug('bldc-underlight-fan-6-blade');
 const fanColours = await Promise.all(fan.colours!.map(async (c, i) => ({
   ...c,
@@ -25,16 +29,17 @@ const lakzenAll = products.filter((p) => p.brand === 'Lakzen');
 // a cross-section of the brand on the home page; the rest is one tap away
 const lakzen = ['lakzen-panel-18w-round', 'lakzen-panel-15w-square', 'lakzen-concealed-12w', 'lakzen-tiltable-cob-7w', 'lakzen-moon-surface-18w', 'lakzen-trimless-surface-18w-square', 'lakzen-floodlight-240w', 'lakzen-wire-1-5-sqmm-90m', 'lakzen-driver-12v-10a', 'lakzen-extension-board-4-plus-1'].map(bySlug);
 const heaters = products.filter((p) => p.cat === 'Water heaters');
+const chimneys = products.filter((p) => p.cat === 'Chimneys');
+// chimneys complete the last row of water heaters; all of them are on the products page
+const kitchenAndBath = [...heaters, ...chimneys.slice(0, 4 - (heaters.length % 4))];
 const heaterBrands = [...new Set(heaters.map((p) => p.brand).filter(Boolean))];
 
-// The shop's own prices and MRPs (December 2026); the two fans at the end have no product page yet.
+// The shop's own prices (December 2026)
 const prices = [
-  ...['lakzen-concealed-7w', 'lakzen-panel-10w-round', 'lakzen-panel-15w-round', 'lakzen-panel-18w-round', 'lakzen-panel-24w-round', 'lakzen-floodlight-60w', 'lakzen-wire-1-5-sqmm-90m', 'deep-cob-12w-gun-black', 'hope-dual-cob-14w-black', 'hope-drum-light-12w-copper', 'cylinder-cob-12w', 'led-strip-240', 'orient-polaris-fan', 'bldc-underlight-fan-6-blade'].map((slug) => {
+  ...['lakzen-concealed-7w', 'lakzen-panel-10w-round', 'lakzen-panel-15w-round', 'lakzen-panel-18w-round', 'lakzen-panel-24w-round', 'lakzen-floodlight-60w', 'lakzen-wire-1-5-sqmm-90m', 'deep-cob-12w-gun-black', 'hope-dual-cob-14w-black', 'hope-drum-light-12w-copper', 'cylinder-cob-12w', 'led-strip-240', 'orient-polaris-fan', 'bldc-underlight-fan-6-blade', 'orient-aeon-bldc-fan', 'orient-aeroquiet-neu-fan'].map((slug) => {
     const p = bySlug(slug);
     return { name: title(p), note: p.short, price: rupees(p.price), sale: p.price, mrp: p.mrp, href: `/products/${p.slug}/` };
   }),
-  { name: 'Orient Aeon BLDC fan', note: '5 year warranty', price: '₹4,000', mrp: 6500, sale: 4000, href: undefined },
-  { name: 'Orient Aeroquiet NEU fan', note: 'Silent fan', price: '₹6,999', mrp: 10800, sale: 6999, href: undefined },
 ];
 ---
 <Base
@@ -100,7 +105,7 @@ const prices = [
     <h2 class="mid">Lights in the showroom</h2>
     <div class="chips" data-chips="#collections">
       <button class="chip label is-on" data-filter="All" aria-pressed="true">All</button>
-      {lightingCats.filter((c) => lighting.some((p) => p.cat === c)).map((c) => <button class="chip label" data-filter={c} aria-pressed="false">{c}</button>)}
+      {categories.filter((c) => lighting.some((p) => p.cat === c)).map((c) => <button class="chip label" data-filter={c} aria-pressed="false">{c}</button>)}
     </div>
     <div class="tiles">
       {lighting.map((p) => <Tile p={p} />)}
@@ -181,11 +186,11 @@ const prices = [
 
   <section class="heaters" id="water-heaters" aria-labelledby="heaters-h">
     <div class="heaters__head">
-      <h2 class="mid" id="heaters-h">Water heaters</h2>
-      <p>Storage geysers from {heaterBrands.slice(0, -1).join(', ')} and {heaterBrands.at(-1)}, on display at the showroom.</p>
+      <h2 class="mid" id="heaters-h">Water heaters and chimneys</h2>
+      <p>Storage geysers from {heaterBrands.slice(0, -1).join(', ')} and {heaterBrands.at(-1)}, and {chimneys.length} kitchen chimneys. <a class="heaters__all" href="/lighting/#Chimneys">See all chimneys</a></p>
     </div>
     <div class="tiles">
-      {heaters.map((p) => <Tile p={p} morph={false} />)}
+      {kitchenAndBath.map((p) => <Tile p={p} morph={false} />)}
     </div>
   </section>
 
