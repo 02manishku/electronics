@@ -4,6 +4,7 @@ import Base from '../layouts/Base.astro';
 import Tile from '../components/Card.astro';
 import Price from '../components/Price.astro';
 import { december } from '../data/december';
+import { evening } from '../data/evening';
 import { products, categories, bySlug, rupees, shop, orderLink, productUrl, title } from '../data/products';
 import room from '../assets/room.png';
 import kitchen from '../assets/kitchen.png';
@@ -28,11 +29,13 @@ const fanColours = await Promise.all(fan.colours!.map(async (c, i) => ({
 const lakzenAll = products.filter((p) => p.brand === 'Lakzen');
 // a cross-section of the brand on the home page; the rest is one tap away
 const lakzen = ['lakzen-panel-18w-round', 'lakzen-panel-15w-square', 'lakzen-concealed-12w', 'lakzen-tiltable-cob-7w', 'lakzen-moon-surface-18w', 'lakzen-trimless-surface-18w-square', 'lakzen-floodlight-240w', 'lakzen-wire-1-5-sqmm-90m', 'lakzen-driver-12v-10a', 'lakzen-extension-board-4-plus-1'].map(bySlug);
-const heaters = products.filter((p) => p.cat === 'Water heaters');
+const allHeaters = products.filter((p) => p.cat === 'Water heaters');
+// the small 3 litre geysers are on the products page, so this section keeps its length
+const heaters = allHeaters.filter((p) => !evening.includes(p));
 const chimneys = products.filter((p) => p.cat === 'Chimneys');
 // chimneys complete the last row of water heaters; all of them are on the products page
 const kitchenAndBath = [...heaters, ...chimneys.slice(0, 4 - (heaters.length % 4))];
-const heaterBrands = [...new Set(heaters.map((p) => p.brand).filter(Boolean))];
+const heaterBrands = [...new Set(allHeaters.map((p) => p.brand).filter(Boolean))];
 
 // The shop's own prices (December 2026)
 const prices = [
@@ -187,7 +190,7 @@ const prices = [
   <section class="heaters" id="water-heaters" aria-labelledby="heaters-h">
     <div class="heaters__head">
       <h2 class="mid" id="heaters-h">Water heaters and chimneys</h2>
-      <p>Storage geysers from {heaterBrands.slice(0, -1).join(', ')} and {heaterBrands.at(-1)}, and {chimneys.length} kitchen chimneys. <a class="heaters__all" href="/lighting/#Chimneys">See all chimneys</a></p>
+      <p>Geysers from 3 to 25 litres by {heaterBrands.slice(0, -1).join(', ')} and {heaterBrands.at(-1)}, and {chimneys.length} kitchen chimneys. <a class="heaters__all" href="/lighting/#Water%20heaters">See all geysers</a> <a class="heaters__all" href="/lighting/#Chimneys">See all chimneys</a></p>
     </div>
     <div class="tiles">
       {kitchenAndBath.map((p) => <Tile p={p} morph={false} />)}

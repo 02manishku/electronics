@@ -1,9 +1,10 @@
 import type { ImageMetadata } from 'astro';
 import { range } from './range';
 import { december } from './december';
-import deepRose from '../assets/tiles/deep-rosegold.png';
-import deepBlack from '../assets/tiles/deep-black.png';
-import deepWhite from '../assets/tiles/deep-white.png';
+import { evening } from './evening';
+import deepRose from '../assets/tiles/deep-rosegold.jpg';
+import deepBlack from '../assets/tiles/deep-black.jpg';
+import deepWhite from '../assets/tiles/deep-white.jpg';
 import linear from '../assets/tiles/linear.png';
 import tilt from '../assets/tiles/lakzen-tilt-spot.jpg';
 import cylinder from '../assets/tiles/cylinder.png';
@@ -238,79 +239,77 @@ const first: Product[] = [
     ],
   },
 
-  /* Water heaters: MRPs from the makers' sites or their marketplace listings, for the capacity named.
-     `online: true` marks a price the model sells for online (read 20 December 2026); replace it with the
-     shop's own rate and delete that flag once the shop gives it. */
+  /* Water heaters: the 15 and 25 litre prices are the shop's own, from its handwritten list of 20 December 2026
+     (kept in "new changes/raghav-20dec-3"). MRPs are from the makers' sites or their marketplace listings. The
+     Havells is the only one the list leaves out, so it keeps the price it sells for online. */
   {
     slug: 'crompton-solarium-care', brand: 'Crompton', name: 'Solarium Care geyser',
     cat: 'Water heaters',
     short: '5 star storage geyser with bath modes and a glassline tank',
-    body: [
-      'A 5 star rated storage water heater with a 2000W element and a glassline coated tank.',
-      'Price and MRP are for the 15 litre model. Also made in 10 and 25 litres.',
-    ],
-    specs: [['Capacity', '15 L (also 10, 25)'], ['Rating', '5 star'], ['Wattage', '2000W'], ['Tank', 'Glassline coated']],
-    mrp: 13500, price: 9290, online: true, mrpSource: 'MRP crompton.co.in and Flipkart; price Amazon B0B3RLMHTB, Solarium Care 15 L',
+    body: ['A 5 star rated storage water heater with a 2000W element and a glassline coated tank.', 'In stock in 15 and 25 litres.'],
+    specs: [['Capacity', '15 L, 25 L'], ['Rating', '5 star'], ['Wattage', '2000W'], ['Tank', 'Glassline coated']],
+    mrp: 13500, price: 8500, mrpSource: 'crompton.co.in',
+    options: [{ id: '15l', name: '15 litre', price: 8500, mrp: 13500 }, { id: '25l', name: '25 litre', price: 9500, mrp: 14800 }],
     image: gCare, alt: 'Crompton Solarium Care storage geyser',
   },
   {
     slug: 'crompton-solarium-dlx', brand: 'Crompton', name: 'Solarium DLX geyser',
     cat: 'Water heaters',
     short: 'Storage geyser with a glossy black front and a display',
-    body: ['A storage water heater with a glossy black front panel and a temperature display. Price and MRP are for the 15 litre model.'],
-    specs: [['Capacity', '15 L'], ['Type', 'Storage']],
-    mrp: 14300, price: 8698, online: true, mrpSource: 'Amazon B0GDY72HZF, Solarium DLX 15 L; same MRP on Flipkart (ASWH-6815)',
+    body: ['A storage water heater with a glossy black front panel and a temperature display. In stock in 15 and 25 litres.'],
+    specs: [['Capacity', '15 L, 25 L'], ['Type', 'Storage']],
+    mrp: 14300, price: 7500, mrpSource: 'crompton.co.in',
+    options: [{ id: '15l', name: '15 litre', price: 7500, mrp: 14300 }, { id: '25l', name: '25 litre', price: 8500, mrp: 16300 }],
     image: gDlx, alt: 'Crompton Solarium DLX storage geyser',
   },
   {
     slug: 'crompton-acenza-plus', brand: 'Crompton', name: 'Acenza Plus geyser',
     cat: 'Water heaters',
     short: 'Vertical 5 star storage geyser with a glassline tank',
-    body: [
-      'A vertical 5 star rated storage water heater with a glassline coated tank and a copper heating element.',
-      'Price and MRP are for the 15 litre model.',
-    ],
-    specs: [['Capacity', '15 L'], ['Rating', '5 star'], ['Tank', 'Glassline coated'], ['Tank warranty', '7 years']],
-    mrp: 9999, price: 7301, online: true, mrpSource: 'Flipkart, Acenza Plus 15 L ASWH-6115',
+    body: ['A vertical 5 star rated storage water heater with a glassline coated tank and a copper heating element.', 'In stock in 15 and 25 litres.'],
+    specs: [['Capacity', '15 L, 25 L'], ['Rating', '5 star'], ['Tank', 'Glassline coated'], ['Tank warranty', '7 years']],
+    mrp: 9999, price: 5700, mrpSource: '15 L Flipkart ASWH-6115; 25 L crompton.co.in',
+    options: [{ id: '15l', name: '15 litre', price: 5700, mrp: 9999 }, { id: '25l', name: '25 litre', price: 6500, mrp: 12700 }],
     image: gAcenza, alt: 'Crompton Acenza Plus vertical storage geyser',
   },
   {
     slug: 'vguard-luxecube', brand: 'V-Guard', name: 'Luxecube geyser',
     cat: 'Water heaters',
     short: '5 star storage geyser with thermocline technology',
-    body: ['A 5 star rated storage water heater with V-Guard\'s thermocline technology for more hot water from the same tank. Made in 10, 15 and 25 litres; price and MRP are for 15 litres.'],
-    specs: [['Capacity', '10, 15, 25 L'], ['Rating', '5 star'], ['Type', 'Storage']],
-    mrp: 18000, price: 11071, online: true, mrpSource: 'Flipkart, V-Guard Luxecube 15 L',
+    body: ['A 5 star rated storage water heater with V-Guard\'s thermocline technology for more hot water from the same tank. In stock in 15 and 25 litres.'],
+    specs: [['Capacity', '15 L, 25 L'], ['Rating', '5 star'], ['Type', 'Storage']],
+    mrp: 18000, price: 9500, mrpSource: 'Flipkart, V-Guard Luxecube 15 L and 25 L',
+    options: [{ id: '15l', name: '15 litre', price: 9500, mrp: 18000 }, { id: '25l', name: '25 litre', price: 11000, mrp: 20000 }],
     image: gVguard, alt: 'V-Guard Luxecube storage geyser',
   },
   {
     slug: 'hindware-atlantic-alivio', brand: 'Hindware Atlantic', name: 'Alivio geyser',
     cat: 'Water heaters',
     short: '5 star storage geyser with a titanium shielded tank',
-    body: [
-      'A 5 star rated storage water heater with a 2kW element, 8 bar pressure and a titanium core shield tank.',
-      'Price and MRP are for the 15 litre model.',
-    ],
-    specs: [['Capacity', '15 L'], ['Rating', '5 star'], ['Wattage', '2 kW'], ['Pressure', '8 bar']],
-    mrp: 18990, price: 9358, online: true, mrpSource: 'pricehistory.app, Alivio 15 L on Amazon: MRP and average price (out of stock on 20 Dec 2026)',
+    body: ['A 5 star rated storage water heater with a 2kW element, 8 bar pressure and a titanium core shield tank.', 'In stock in 15 and 25 litres.'],
+    specs: [['Capacity', '15 L, 25 L'], ['Rating', '5 star'], ['Wattage', '2 kW'], ['Pressure', '8 bar']],
+    mrp: 18990, price: 7000, mrpSource: 'pricehistory.app, Alivio 15 L; no MRP found for 25 L',
+    options: [{ id: '15l', name: '15 litre', price: 7000, mrp: 18990 }, { id: '25l', name: '25 litre', price: 7500 }],
     image: gHindware, alt: 'Hindware Atlantic Alivio storage geyser',
   },
   {
     slug: 'venus-voleno', brand: 'Venus', name: 'Voleno geyser',
     cat: 'Water heaters',
     short: 'Vertical storage geyser with a floral front',
-    body: ['A vertical storage water heater with a bronze floral design. Price and MRP are for the 25 litre model.'],
-    specs: [['Capacity', '25 L'], ['Type', 'Storage']],
-    mrp: 10020, price: 7800, online: true, mrpSource: 'Amazon B09DG9FC63, Venus Voleno 25 L',
+    body: ['A vertical storage water heater with a bronze floral design. In stock in 15 and 25 litres.'],
+    specs: [['Capacity', '15 L, 25 L'], ['Type', 'Storage']],
+    mrp: 9870, price: 6000, mrpSource: '15 L Flipkart (15VL); 25 L Amazon B09DG9FC63',
+    options: [{ id: '15l', name: '15 litre', price: 6000, mrp: 9870 }, { id: '25l', name: '25 litre', price: 6500, mrp: 10020 }],
     image: gVoleno, alt: 'Venus Voleno vertical storage geyser',
   },
   {
-    slug: 'venus-pexon', brand: 'Venus', name: 'Pexon geyser, 25 L',
+    slug: 'venus-pexon', brand: 'Venus', name: 'Pexon geyser',
     cat: 'Water heaters',
-    short: '25 litre storage geyser with a Permacoat tank for hard water',
-    body: ['A 25 litre, 4 star rated storage water heater with a 2000W element, a Permacoat inner tank for hard water and a multi-safety system.'],
-    specs: [['Capacity', '25 L'], ['Rating', '4 star'], ['Wattage', '2000W'], ['Tank', 'Permacoat']],
-    mrp: 14400, price: 7939, online: true, mrpSource: 'Flipkart, Venus Pexon 25 L (25PX)',
+    short: 'Storage geyser with a Permacoat tank for hard water',
+    body: ['A storage water heater with a 2000W element, a Permacoat inner tank for hard water and a multi-safety system. In stock in 15 and 25 litres.'],
+    specs: [['Capacity', '15 L, 25 L'], ['Wattage', '2000W'], ['Tank', 'Permacoat']],
+    mrp: 13200, price: 5700, mrpSource: 'Flipkart, Venus Pexon 15PX and 25PX',
+    options: [{ id: '15l', name: '15 litre', price: 5700, mrp: 13200 }, { id: '25l', name: '25 litre', price: 6300, mrp: 14400 }],
     image: gPexon, alt: 'Venus Pexon vertical storage geyser',
   },
   {
@@ -323,35 +322,38 @@ const first: Product[] = [
     image: gHavells, alt: 'Havells vertical storage geyser engineered for hard water',
   },
   {
-    slug: 'ecolink-digital-geyser-vertical', brand: 'EcoLink', name: 'ThermoVault geyser, 15 L',
+    slug: 'ecolink-digital-geyser-vertical', brand: 'EcoLink', name: 'ThermoVault geyser',
     cat: 'Water heaters',
-    short: '15 litre vertical geyser with a digital touch panel',
-    body: ['A 15 litre storage water heater with a digital temperature display and touch control. The glass-lined tank has a 10 year warranty.'],
-    specs: [['Capacity', '15 L'], ['Control', 'Digital touch'], ['Tank', 'Glass-lined'], ['Tank warranty', '10 years']],
-    price: 7500, mrp: 14999, mrpSource: 'MRP ecolinklighting.in, ThermoVault 15 L; price the shop\'s reel Df86KzHBhK1',
+    short: 'Vertical geyser with a digital touch panel',
+    body: ['A storage water heater with a digital temperature display and touch control. The glass-lined tank has a 10 year warranty.', 'In stock in 15 and 25 litres.'],
+    specs: [['Capacity', '15 L, 25 L'], ['Control', 'Digital touch'], ['Tank', 'Glass-lined'], ['Tank warranty', '10 years']],
+    mrp: 14999, price: 7500, mrpSource: 'ecolinklighting.in, ThermoVault',
+    options: [{ id: '15l', name: '15 litre', price: 7500, mrp: 14999 }, { id: '25l', name: '25 litre', price: 8700, mrp: 15999 }],
     image: gEcoV, alt: 'EcoLink ThermoVault vertical storage geyser',
   },
   {
-    slug: 'ecolink-digital-geyser-square', brand: 'EcoLink', name: 'ThermoQuad geyser, 15 L',
+    slug: 'ecolink-digital-geyser-square', brand: 'EcoLink', name: 'ThermoQuad geyser',
     cat: 'Water heaters',
-    short: '15 litre square geyser with a digital touch panel',
-    body: ['A 15 litre square storage water heater with a digital temperature display and touch control.'],
-    specs: [['Capacity', '15 L'], ['Control', 'Digital touch'], ['Type', 'Storage']],
-    mrp: 18999, price: 10760, online: true, mrpSource: 'ecolinklighting.in, ThermoQuad 15 L',
+    short: 'Square geyser with a digital touch panel',
+    body: ['A square storage water heater with a digital temperature display and touch control. In stock in 15 and 25 litres.'],
+    specs: [['Capacity', '15 L, 25 L'], ['Control', 'Digital touch'], ['Type', 'Storage']],
+    mrp: 18999, price: 9300, mrpSource: 'ecolinklighting.in, ThermoQuad',
+    options: [{ id: '15l', name: '15 litre', price: 9300, mrp: 18999 }, { id: '25l', name: '25 litre', price: 10500, mrp: 20999 }],
     image: gEcoH, alt: 'EcoLink ThermoQuad square storage geyser',
   },
   {
     slug: 'rs-shirley-storage-geyser', brand: 'RS Shirley', name: 'Storage geyser',
     cat: 'Water heaters',
     short: 'Vertical storage geyser with a floral front',
-    body: ['A vertical storage water heater with a red floral design.'],
-    specs: [['Type', 'Storage']],
+    body: ['A vertical storage water heater with a red floral design. In stock in 15 and 25 litres.'],
+    specs: [['Capacity', '15 L, 25 L'], ['Type', 'Storage']],
+    price: 3200, options: [{ id: '15l', name: '15 litre', price: 3200 }, { id: '25l', name: '25 litre', price: 3400 }],
     image: gShirley, alt: 'RS Shirley vertical storage geyser',
   },
 ];
 
 /* Lakzen first in each category, then the rest in the order they were added */
-const all = [...first, ...range, ...december];
+const all = [...first, ...range, ...december, ...evening];
 export const products: Product[] = [...all.filter((p) => p.brand === 'Lakzen'), ...all.filter((p) => p.brand !== 'Lakzen')];
 
 /* "Brand name" plus "item name", as the client wants it everywhere */

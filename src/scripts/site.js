@@ -245,7 +245,8 @@ function motion() {
       const img = el.querySelector('img');
       gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 88%' }, defaults: { ease: EASE } })
         .fromTo(el, { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4 }, 0)
-        .fromTo(img, { scale: 1.25 }, { scale: 1, duration: 1.8 }, 0);
+        .fromTo(img, { scale: 1.25 }, { scale: 1, duration: 1.8, clearProps: 'transform' }, 0)
+        .set(el, { clearProps: 'clipPath' });
     });
 
     /* photographs drift a little slower than the page */
@@ -652,6 +653,7 @@ function swatches() {
           stage.removeAttribute('srcset');
           stage.src = sw.dataset.swatchSrc;
           stage.alt = sw.dataset.swatchAlt;
+          stage.closest('[data-gallery]')?.dispatchEvent(new CustomEvent('shots', { detail: { list: JSON.parse(sw.dataset.swatchShots || '[]'), alt: sw.dataset.swatchAlt } }));
           if (!reduced) gsap.fromTo(stage, { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.6, ease: EASE, overwrite: true });
         }
         scope.querySelectorAll('[data-buy]').forEach((b) => { b.dataset.buy = sw.dataset.swatchKey; });
@@ -666,6 +668,68 @@ function swatches() {
       });
     });
   });
+}
+/* The pictures of one product: a row that scrolls sideways and snaps, so a finger swipe is the browser's own.
+   The thumbnails, the two arrows and the arrow keys only scroll it. A colour swaps in its own set. */
+function gallery() {
+  const box = document.querySelector('[data-gallery]');
+  if (!box) return;
+  const row = box.querySelector('[data-shots]');
+  const bar = box.querySelector('[data-shot-thumbs]');
+  const prev = box.querySelector('[data-shot-step="-1"]');
+  const next = box.querySelector('[data-shot-step="1"]');
+  let at = 0;
+  const mark = (i) => {
+    at = i;
+    const all = [...bar.children];
+    all.forEach((t, n) => { t.classList.toggle('is-on', n === i); if (n === i) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current'); });
+    const on = all[i];
+    if (on) bar.scrollTo({ left: on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2, behavior: reduced ? 'auto' : 'smooth' });
+    prev.disabled = i === 0;
+    next.disabled = i === all.length - 1;
+  };
+  const go = (i, smooth = true) => {
+    const to = Math.max(0, Math.min(row.children.length - 1, i));
+    row.scrollTo({ left: to * row.clientWidth, behavior: smooth && !reduced ? 'smooth' : 'auto' });
+    mark(to);
+  };
+  let tick = 0;
+  row.addEventListener('scroll', () => {
+    cancelAnimationFrame(tick);
+    tick = requestAnimationFrame(() => { const i = Math.round(row.scrollLeft / row.clientWidth); if (i !== at && Math.abs(row.scrollLeft - i * row.clientWidth) < row.clientWidth * 0.2) mark(i); });
+  }, { passive: true });
+  bar.addEventListener('click', (e) => { const t = e.target.closest('[data-shot]'); if (t) go(Number(t.dataset.shot)); });
+  prev.addEventListener('click', () => go(at - 1));
+  next.addEventListener('click', () => go(at + 1));
+  row.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    go(at + (e.key === 'ArrowRight' ? 1 : -1));
+  });
+  box.addEventListener('shots', (e) => {
+    const { list, alt } = e.detail;
+    if (!list.length) return;
+    [...row.children].slice(1).forEach((c) => c.remove());
+    bar.replaceChildren();
+    list.forEach((x, i) => {
+      if (i) {
+        const shot = document.createElement('div');
+        shot.className = 'shot';
+        const img = Object.assign(new Image(1000, 1000), { alt: `${alt}, picture ${i + 1}`, decoding: 'async', draggable: false, src: x.src });
+        shot.append(img);
+        row.append(shot);
+      }
+      const t = document.createElement('button');
+      t.type = 'button';
+      t.className = 'shots__thumb';
+      t.dataset.shot = i;
+      t.setAttribute('aria-label', `Picture ${i + 1} of ${list.length}`);
+      t.append(Object.assign(new Image(160, 160), { alt: '', src: x.thumb }));
+      bar.append(t);
+    });
+    go(0, false);
+  });
+  mark(0);
 }
 const ASK_PHONE = '917065540544';
 
@@ -1020,6 +1084,7 @@ function start() {
     film();
     dock();
     search();
+    gallery();
     swatches();
     versions();
     reviews();

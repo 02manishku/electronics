@@ -699,3 +699,31 @@ html.cart-open, html.menu-open { overflow: hidden; }
   .footer__legal a { display: inline-block; padding: 12px 0; margin: -12px 0; }
   .visit__grid a[href^="tel"] { display: inline-block; padding: 9px 0; margin: -9px 0; }
 }
+
+/* ── product pictures: a row that snaps, with thumbnails under it ── */
+.stage--shots { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 8px; background: none; overflow: visible; }
+.shots { display: flex; min-width: 0; min-height: 0; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; background: var(--tile); }
+.shots::-webkit-scrollbar { display: none; }
+.shots:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.shot { flex: 0 0 100%; min-width: 0; height: 100%; scroll-snap-align: center; scroll-snap-stop: always; }
+.stage--shots .shot img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.shots__thumbs { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; position: relative; }
+.shots__thumbs::-webkit-scrollbar { display: none; }
+.shots__thumb { flex: 0 0 auto; width: 84px; height: 84px; padding: 0; border: 0; background: var(--tile); cursor: pointer; position: relative; }
+.stage--shots .shots__thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.shots__thumb::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 0 2px var(--ink); opacity: 0; transition: opacity .2s; }
+.shots__thumb.is-on::after { opacity: 1; }
+.shots__thumb:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
+.shots__go { position: absolute; top: calc((100% - 92px) / 2); transform: translateY(-50%); width: 48px; height: 48px; display: grid; place-items: center; padding: 0; border: 0; background: #fff; color: var(--ink); cursor: pointer; transition: opacity .2s; }
+.shots__go--prev { left: 12px; }
+.shots__go--next { right: 12px; }
+.shots__go svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.shots__go:disabled { opacity: 0; pointer-events: none; }
+@media (max-width: 900px) {
+  .stage.stage--shots { aspect-ratio: auto; height: auto; padding: 0; display: block; }
+  .stage--shots .shots { aspect-ratio: 1; }
+  .stage--shots .shot img { position: static; }
+  .shots__thumbs { margin-top: 8px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .shots__thumb { width: 100%; height: auto; aspect-ratio: 1; }
+  .shots__go { display: none; }
+}

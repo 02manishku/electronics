@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro';
 import Tile from '../../components/Card.astro';
 import Price from '../../components/Price.astro';
 import { products, rupees, shop, orderLink, productUrl, title, type Product, type Colour } from '../../data/products';
+import { galleryOf, isStudio } from '../../data/gallery';
 
 /* One page per product, plus one per extra colour (e.g. /products/<slug>-silver/), so a shared link
    or a WhatsApp enquiry shows the picture of the colour that was chosen. */
@@ -24,6 +25,10 @@ const cartKey = isDefault ? p.slug : `${p.slug}-${colour!.id}`;
 const pageUrl = productUrl(p.slug, isDefault ? undefined : colour!.id);
 
 const og = await getImage({ src: picture, width: 1200, height: 1200, fit: 'contain', format: 'jpg', quality: 82 });
+/* The main picture plus its extra views; a colour has its own set */
+const thumbOf = async (src: typeof picture) => (await getImage({ src, width: 160, height: 160, fit: 'contain', background: '#ededed', format: 'webp', quality: 72 })).src;
+const setOf = async (main: typeof picture) => Promise.all([main, ...galleryOf(main)].map(async (src, i) => ({ src: i ? src.src : '', thumb: await thumbOf(src) })));
+const shots = await setOf(picture);
 const swatches = p.colours
   ? await Promise.all(p.colours.map(async (c, i) => ({
       ...c,
@@ -31,6 +36,7 @@ const swatches = p.colours
       href: i === 0 ? `/products/${p.slug}/` : `/products/${p.slug}-${c.id}/`,
       url: productUrl(p.slug, i === 0 ? undefined : c.id),
       src: (await getImage({ src: c.image, width: 1400, format: 'webp', quality: 84 })).src,
+      shots: JSON.stringify(await setOf(c.image)),
     })))
   : [];
 const others = [...products.filter((o) => o.cat === p.cat && o.slug !== p.slug), ...products.filter((o) => o.cat !== p.cat)].slice(0, 4);
@@ -40,7 +46,7 @@ const jsonld = {
   name: named,
   ...(p.brand && { brand: { '@type': 'Brand', name: p.brand } }),
   description: p.body.join(' '),
-  image: new URL(og.src, Astro.site).href,
+  image: [og.src, ...shots.slice(1).map((x) => x.src)].map((x) => new URL(x, Astro.site).href),
   category: p.cat,
   ...(p.price && !p.online && {
     offers: { '@type': 'Offer', priceCurrency: 'INR', price: p.price, availability: 'https://schema.org/InStoreOnly', seller: { '@type': 'Organization', name: shop.name } },
@@ -75,6 +81,7 @@ const jsonld = {
                 data-swatch-key={s.key}
                 data-swatch-src={s.src}
                 data-swatch-alt={s.alt}
+                data-swatch-shots={s.shots}
                 data-swatch-label={s.name}
                 data-swatch-url={s.url}
                 style={`--swatch:${s.swatch}`}
@@ -119,12 +126,27 @@ const jsonld = {
         {p.reference ? 'The picture shows the type of product; ask us for a photo of the exact one. ' : ''}
         {p.price ? (p.approx ? 'This is about what similar products sell for; our own rate may differ. ' : p.online ? 'This is what the model sells for online; our own rate may differ. ' : 'Our price, per piece. ') : ''}
         {p.mrp && !p.price ? `MRP as listed by ${p.brand ?? 'the maker'} for the model shown. ` : ''}
+        {isStudio(picture) ? 'The extra views are studio pictures made from our product photos. ' : ''}
         Rates change with stock and quantity. Ask for the bulk rate.
       </p>
     </div>
-    <figure class="stage" data-pdp-stage>
-      <Image src={picture} alt={pictureAlt} widths={[700, 1100, 1400]} sizes="(max-width: 900px) 100vw, 58vw" loading="eager" fetchpriority="high" quality={84} transition:name={`product-${p.slug}`} />
-    </figure>
+    <div class="stage stage--shots" data-pdp-stage data-gallery role="group" aria-label="Product pictures">
+      <div class="shots" data-shots tabindex="0" aria-label={`${named}, pictures. Swipe or use the arrow keys.`}>
+        <div class="shot">
+          <Image src={picture} alt={pictureAlt} widths={[700, 1100, 1400]} sizes="(max-width: 900px) 100vw, 58vw" loading="eager" fetchpriority="high" quality={84} transition:name={`product-${p.slug}`} />
+        </div>
+        {shots.slice(1).map((x, i) => (
+          <div class="shot"><img src={x.src} alt={`${pictureAlt}, picture ${i + 2}`} width="1000" height="1000" loading="lazy" decoding="async" draggable="false" /></div>
+        ))}
+      </div>
+      <button class="shots__go shots__go--prev" type="button" data-shot-step="-1" aria-label="Previous picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+      <button class="shots__go shots__go--next" type="button" data-shot-step="1" aria-label="Next picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+      <div class="shots__thumbs" data-shot-thumbs>
+        {shots.map((x, i) => (
+          <button type="button" class:list={['shots__thumb', { 'is-on': i === 0 }]} data-shot={i} aria-label={`Picture ${i + 1} of ${shots.length}`} aria-current={i === 0 ? 'true' : undefined}><img src={x.thumb} alt="" width="160" height="160" loading="lazy" /></button>
+        ))}
+      </div>
+    </div>
   </article>
 
   <section class="more">
