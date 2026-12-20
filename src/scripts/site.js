@@ -854,7 +854,7 @@ function reviews() {
   };
   const settleNearest = () => settle(Math.round(pos()));
   // a second quick tap counts on from where the first one is heading
-  const step = (k) => settle((tween && tween.isActive() ? goal : Math.round(pos())) + k, true);
+  const step = (k) => settle((tween && tween.progress() < 1 ? goal : Math.round(pos())) + k, true);
 
   box.querySelector('[data-reviews-prev]').addEventListener('click', () => step(-1));
   box.querySelector('[data-reviews-next]').addEventListener('click', () => step(1));
