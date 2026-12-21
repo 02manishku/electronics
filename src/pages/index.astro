@@ -10,9 +10,9 @@ import room from '../assets/room.png';
 import kitchen from '../assets/kitchen.png';
 import Map from '../components/Map.astro';
 
-const series = ['deep-cob-12w-rose-gold', 'deep-cob-12w-gun-black', 'deep-cob-18w-white', 'linear-10w-5-eye'].map(bySlug);
+const series = ['deep-cob-12w-gun-black', 'deep-cob-18w-white', 'linear-10w-5-eye'].map(bySlug);
 const stage = await Promise.all(series.map((p) => getImage({ src: p.image, width: 1200, widths: [750, 1200], format: 'webp', quality: 82 })));
-const band = ['cylinder-cob-12w', 'tilt-spot-rose-gold'].map(bySlug);
+const band = ['lakzen-cylinder-light-15w', 'tilt-spot-rose-gold'].map(bySlug);
 const lightingCats = ['Recessed', 'Surface', 'Panels', 'Strips & Ropes', 'Outdoor'] as const;
 // Lakzen has its own section straight after this grid, so its products are not repeated here
 const isNew = new Set(december.map((p) => p.slug));
@@ -39,7 +39,7 @@ const heaterBrands = [...new Set(allHeaters.map((p) => p.brand).filter(Boolean))
 
 // The shop's own prices (December 2026)
 const prices = [
-  ...['lakzen-concealed-7w', 'lakzen-panel-10w-round', 'lakzen-panel-15w-round', 'lakzen-panel-18w-round', 'lakzen-panel-24w-round', 'lakzen-floodlight-60w', 'lakzen-wire-1-5-sqmm-90m', 'deep-cob-12w-gun-black', 'hope-dual-cob-14w-black', 'hope-drum-light-12w-copper', 'cylinder-cob-12w', 'led-strip-240', 'orient-polaris-fan', 'bldc-underlight-fan-6-blade', 'orient-aeon-bldc-fan', 'orient-aeroquiet-neu-fan'].map((slug) => {
+  ...['lakzen-concealed-7w', 'lakzen-panel-10w-round', 'lakzen-panel-15w-round', 'lakzen-panel-18w-round', 'lakzen-panel-24w-round', 'lakzen-floodlight-60w', 'lakzen-wire-1-5-sqmm-90m', 'deep-cob-12w-gun-black', 'hope-dual-cob-14w-black', 'hope-drum-light-12w-copper', 'lakzen-cylinder-light-15w', 'led-strip-240', 'orient-polaris-fan', 'bldc-underlight-fan-6-blade', 'orient-aeon-bldc-fan', 'orient-aeroquiet-neu-fan'].map((slug) => {
     const p = bySlug(slug);
     return { name: title(p), note: p.short, price: rupees(p.price), sale: p.price, mrp: p.mrp, href: `/products/${p.slug}/` };
   }),
@@ -66,7 +66,7 @@ const prices = [
       <h2 class="giant">Deep COB</h2>
       <div class="series__copy">
         <p>A recessed downlight with the light source set far back inside the reflector, so the room gets the light and the ceiling stays free of glare.</p>
-        <p>Spring clips hold it in a 3 inch cutout, and the reflector comes in rose gold, gun black or white.</p>
+        <p>Spring clips hold it in a 3 inch cutout, and the reflector comes in gun black or silver.</p>
       </div>
       <ul class="rows">
         {series.map((p, i) => (

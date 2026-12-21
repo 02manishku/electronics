@@ -2,12 +2,10 @@ import type { ImageMetadata } from 'astro';
 import { range } from './range';
 import { december } from './december';
 import { evening } from './evening';
-import deepRose from '../assets/tiles/deep-rosegold.jpg';
 import deepBlack from '../assets/tiles/deep-black.jpg';
 import deepWhite from '../assets/tiles/deep-white.jpg';
 import linear from '../assets/tiles/linear.png';
 import tilt from '../assets/tiles/lakzen-tilt-spot.jpg';
-import cylinder from '../assets/tiles/cylinder.png';
 import strip from '../assets/tiles/strip.png';
 import fan from '../assets/tiles/fan.png';
 import fanSilver from '../assets/tiles/fan-silver.png';
@@ -85,17 +83,6 @@ export const categories: Category[] = ['Recessed', 'Surface', 'Panels', 'Track &
 
 const first: Product[] = [
   {
-    slug: 'deep-cob-12w-rose-gold', name: 'Deep COB 12W, rose gold',
-    cat: 'Recessed', series: 'Deep Series',
-    short: 'Deep COB downlight, black body, rose gold reflector',
-    body: [
-      'A 12W recessed COB downlight with a black body and a rose gold reflector. The chip sits deep inside the reflector, which cuts glare.',
-      'Die-cast aluminium body with spring clips. Fits a 3 inch cutout.',
-    ],
-    specs: [['Watts', '12W'], ['Lumens', 'Up to 1600'], ['Cutout', '3 inch'], ['Body', 'Die-cast aluminium'], ['Reflector', 'Rose gold'], ['Guarantee', '2 years']],
-    price: 480, image: deepRose, alt: 'Two deep COB downlights with rose gold reflectors',
-  },
-  {
     slug: 'deep-cob-12w-gun-black', brand: 'Orient', name: 'Deep COB 12W, gun black',
     cat: 'Recessed', series: 'Deep Series',
     short: 'Deep COB downlight, black body, gun black reflector',
@@ -164,18 +151,6 @@ const first: Product[] = [
     price: 890,   // adopted by the shop as its own price, 20 Dec 2026
     mrp: 1780, mrpSource: "the shop's own MRP for its house brand, 20 Dec 2026",
     image: tilt, alt: 'Adjustable black surface spotlight with rose gold reflector',
-  },
-  {
-    slug: 'cylinder-cob-12w', brand: 'Hope', name: 'Cylinder light 12W',
-    cat: 'Surface',
-    short: 'Surface cylinder COB for slab ceilings, no cutout needed',
-    body: [
-      'A 12W surface-mounted cylinder COB light. It fixes straight to a slab ceiling, so it needs no cutout and no false ceiling.',
-      '2 year guarantee.',
-    ],
-    specs: [['Watts', '12W'], ['Mount', 'Surface'], ['Reflector', 'Rose gold'], ['Guarantee', '2 years']],
-    price: 500, image: cylinder, alt: 'Two black cylinder lights with rose gold reflectors',
-    reel: 'https://www.instagram.com/p/DgcExl0Be58',
   },
   {
     slug: 'led-strip-240', brand: 'Light On', name: 'LED strip 220V, 240 LED, 10 m',
@@ -358,13 +333,10 @@ const first: Product[] = [
 const all = [...first, ...range, ...december, ...evening];
 /* MRPs printed on the boxes, as confirmed by the shop on 20 December 2026 */
 const boxMrp: Record<string, number> = {
-  'deep-cob-12w-rose-gold': 960,
   'deep-cob-18w-white': 1340,
-  'cylinder-cob-12w': 1000,
   'linear-10w-5-eye': 580,
   'nueon-rope-light-ip66-50m': 2200,
   'hope-candy-cob-spot-3w': 260,
-  'hope-cob-downlight-3w': 400,
   'bldc-underlight-fan-6-blade': 9000,
   'mini-cob-spot-light': 80,
 };

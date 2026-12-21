@@ -228,17 +228,17 @@ const lights: Product[] = [
     list: [['black-rose-gold', 'Black and rose gold', '#b06a44', 'deepcob-blackrose'], ['white-rose-gold', 'White and rose gold', '#e0b08e', 'deepcob-whiterose'], ['black-gun-black', 'Black and gun black', '#2b2c30', 'deepcob-blackgun'], ['black', 'Black', '#121314', 'deepcob-black'], ['black-chrome', 'Black and smoked chrome', '#6c6e70', 'deepcob-chrome'], ['white', 'White', '#f6f5f2', 'deepcob-white']],
   }),
   light({
-    slug: 'ribbed-deep-cob-spot', name: 'Ribbed deep COB spot light', cat: 'Recessed',
+    slug: 'ribbed-deep-cob-spot', brand: 'Lakzen', name: 'Creta COB 15W', cat: 'Recessed',
     short: 'Deep COB in a ribbed black body, curved reflector',
-    body: ['A recessed COB spot light in a ribbed black body, with a smooth curved reflector. The chip sits deep inside, which cuts glare.'],
-    specs: [['Light', 'COB'], ['Body', 'Ribbed, black'], ['Mount', 'Recessed']],
+    body: ['A 15W recessed COB spot light in a ribbed black body, with a smooth curved reflector. The chip sits deep inside, which cuts glare.'],
+    specs: [['Watts', '15W'], ['Light', 'COB'], ['Body', 'Ribbed, black'], ['Mount', 'Recessed']],
     list: [['rose-gold', 'Rose gold', '#b5673f', 'ribbed-rosegold'], ['gun-black', 'Gun black', '#2c2a2d', 'ribbed-gunblack']],
   }),
   light({
-    slug: 'deep-spot-light-white', name: 'Deep spot light, white', cat: 'Recessed', pic: 'deep-spot-white',
+    slug: 'deep-spot-light-white', brand: 'Lakzen', name: 'COB light 8W, 3 in 1', cat: 'Recessed', pic: 'deep-spot-white',
     short: 'White deep-set spot light with spring clips',
-    body: ['A white recessed spot light with the lens set deep inside a smooth white reflector. Spring clips hold it in the cutout.'],
-    specs: [['Colour', 'White'], ['Mount', 'Recessed']],
+    body: ['An 8W white recessed COB light with the lens set deep inside a smooth white reflector. Spring clips hold it in the cutout.', 'It has white, natural white and warm white in one light.'],
+    specs: [['Watts', '8W'], ['Light', 'COB, 3 in 1'], ['Colour', 'White'], ['Mount', 'Recessed']],
   }),
   light({
     slug: 'hope-candy-cob-spot-3w', brand: 'Hope', name: 'Candy COB spot light 3W', cat: 'Recessed',
@@ -248,7 +248,7 @@ const lights: Product[] = [
     list: [['rose-gold', 'Rose gold', '#c98a6b', 'candy-rosegold'], ['gun-black', 'Gun black', '#3a3638', 'candy-gunblack'], ['black', 'Matt black', '#17171a', 'candy-black']],
   }),
   light({
-    slug: 'hope-cob-downlight-3w', brand: 'Hope', name: 'COB downlight 3W', cat: 'Recessed', pic: 'hope-cob-3w',
+    slug: 'hope-cob-downlight-3w', brand: 'Hope', name: 'Ratina COB downlight 3W', cat: 'Recessed', pic: 'hope-cob-3w',
     short: 'Small white COB downlight, warm white',
     body: ['A small 3W COB downlight with a white trim and a faceted reflector. Spring clips hold it in the cutout.'],
     specs: [['Watts', '3W'], ['Light', 'COB, warm white'], ['Model', 'HP55/3'], ['Mount', 'Recessed']],
@@ -282,16 +282,16 @@ const lights: Product[] = [
   adjustable(18, 'square'),
   adjustable(24, 'round'),
   light({
-    slug: 'framed-surface-panel-round', name: 'Framed surface panel, round', cat: 'Surface', pic: 'framed-round',
+    slug: 'framed-surface-panel-round', brand: 'Lakzen', name: 'Surface light 24W, round', cat: 'Surface', pic: 'framed-round',
     short: 'Round surface panel in a white frame',
-    body: ['A flat round surface light in a white frame. Two screws through the frame fix it straight to the ceiling, so it needs no cutout.'],
-    specs: [['Shape', 'Round'], ['Colour', 'White'], ['Mount', 'Surface']],
+    body: ['A 24W flat round surface light in a white frame. Two screws through the frame fix it straight to the ceiling, so it needs no cutout.'],
+    specs: [['Watts', '24W'], ['Shape', 'Round'], ['Colour', 'White'], ['Mount', 'Surface']],
   }),
   light({
-    slug: 'framed-surface-panel-square', name: 'Framed surface panel, square', cat: 'Surface', pic: 'framed-square',
+    slug: 'framed-surface-panel-square', brand: 'Lakzen', name: 'Surface light 24W, square', cat: 'Surface', pic: 'framed-square',
     short: 'Square surface panel in a white frame',
-    body: ['A flat square surface light in a white frame. Two screws through the frame fix it straight to the ceiling, so it needs no cutout.'],
-    specs: [['Shape', 'Square'], ['Colour', 'White'], ['Mount', 'Surface']],
+    body: ['A 24W flat square surface light in a white frame. Two screws through the frame fix it straight to the ceiling, so it needs no cutout.'],
+    specs: [['Watts', '24W'], ['Shape', 'Square'], ['Colour', 'White'], ['Mount', 'Surface']],
   }),
   ...[15, 20].map((w) => light({
     slug: `lakzen-cylinder-light-${w}w`, brand: 'Lakzen', name: `Cylinder light ${w}W`, cat: 'Surface', pic: `lakzen-cylinder-${w}w`,
@@ -301,10 +301,10 @@ const lights: Product[] = [
     alt: `Lakzen ${w}W black cylinder light with a rose gold reflector`,
   })),
   light({
-    slug: 'egg-surface-cob-light', name: 'Egg surface COB light', cat: 'Surface', pic: 'egg-cob',
+    slug: 'egg-surface-cob-light', brand: 'Hope', name: 'Aura cylinder light 12W', cat: 'Surface', pic: 'egg-cob',
     short: 'Rounded surface light in brushed titanium grey',
-    body: ['A rounded surface-mounted COB light in brushed titanium grey, with a dark mirrored reflector. It fixes straight to a slab ceiling.'],
-    specs: [['Light', 'COB'], ['Finish', 'Titanium grey'], ['Mount', 'Surface']],
+    body: ['A 12W rounded surface-mounted COB light in brushed titanium grey, with a dark mirrored reflector. It fixes straight to a slab ceiling.'],
+    specs: [['Watts', '12W'], ['Light', 'COB'], ['Finish', 'Titanium grey'], ['Mount', 'Surface']],
     alt: 'Egg-shaped surface light in brushed titanium grey',
   }),
   light({
@@ -315,22 +315,22 @@ const lights: Product[] = [
     list: [['black', 'Black', '#17181a', 'track-black'], ['white', 'White', '#f4f4f2', 'track-white']],
   }),
   light({
-    slug: 'ribbed-track-light', name: 'Ribbed track light, white', cat: 'Track & Spot', pic: 'track-ribbed',
+    slug: 'ribbed-track-light', brand: 'Hope', name: 'Track light 50W', cat: 'Track & Spot', pic: 'track-ribbed',
     short: 'White track head with a black ribbed heat sink',
-    body: ['A COB spot light for a ceiling track, white with a black ribbed heat sink. The head turns 350° and tilts 90°.'],
-    specs: [['Light', 'COB'], ['Turn', '350°'], ['Tilt', '90°'], ['Mount', 'Ceiling track']],
+    body: ['A 50W COB spot light for a ceiling track, white with a black ribbed heat sink. The head turns 350° and tilts 90°.'],
+    specs: [['Watts', '50W'], ['Light', 'COB'], ['Turn', '350°'], ['Tilt', '90°'], ['Mount', 'Ceiling track']],
   }),
   light({
-    slug: 'hope-surface-spot-white', brand: 'Hope', name: 'Surface spot light, white', cat: 'Track & Spot', pic: 'spot-white',
+    slug: 'hope-surface-spot-white', brand: 'Hope', name: 'Wall light 30W', cat: 'Track & Spot', pic: 'spot-white',
     short: 'Spot head on a round base, no track needed',
-    body: ['A white cylinder spot light on its own round base. It fixes to a ceiling or wall without a track, and the head can be aimed.'],
-    specs: [['Light', 'COB'], ['Head', 'Adjustable'], ['Mount', 'Surface, round base']],
+    body: ['A 30W white cylinder spot light on its own round base. It fixes to a ceiling or wall without a track, and the head can be aimed.'],
+    specs: [['Watts', '30W'], ['Light', 'COB'], ['Head', 'Adjustable'], ['Mount', 'Surface, round base']],
   }),
   light({
-    slug: 'ribbed-surface-spot', name: 'Ribbed surface spot light', cat: 'Track & Spot', pic: 'spot-ribbed',
+    slug: 'ribbed-surface-spot', brand: 'Hope', name: 'Wall light 50W', cat: 'Track & Spot', pic: 'spot-ribbed',
     short: 'COB spot on a round base, black ribbed heat sink',
-    body: ['A white COB spot light with a black ribbed heat sink, on its own round base. It fixes to a ceiling or wall without a track, and the head can be aimed.'],
-    specs: [['Light', 'COB'], ['Head', 'Adjustable'], ['Mount', 'Surface, round base']],
+    body: ['A 50W white COB spot light with a black ribbed heat sink, on its own round base. It fixes to a ceiling or wall without a track, and the head can be aimed.'],
+    specs: [['Watts', '50W'], ['Light', 'COB'], ['Head', 'Adjustable'], ['Mount', 'Surface, round base']],
   }),
   light({
     slug: 'step-light', name: 'Step light', cat: 'Wall lights',
@@ -354,16 +354,16 @@ const lights: Product[] = [
     specs: [['Model', 'HP-W903'], ['Body', 'Black'], ['Mount', 'Wall arm']],
   }),
   light({
-    slug: 'neon-rope-light-warm-white', name: 'Neon rope light, warm white', cat: 'Strips & Ropes', pic: 'neon-rope',
+    slug: 'neon-rope-light-warm-white', brand: 'Hope', name: 'Neon rope light 30 m, warm white', cat: 'Strips & Ropes', pic: 'neon-rope',
     short: 'Bendable rope with a smooth, even glow',
-    body: ['A bendable neon rope light with a smooth, even glow and no visible dots. For outlines, signs, coves and curves.'],
-    specs: [['Light', 'Warm white'], ['Type', 'Neon rope']],
+    body: ['A 30 m roll of bendable neon rope light with a smooth, even glow and no visible dots. For outlines, signs, coves and curves.'],
+    specs: [['Length', '30 m'], ['Light', 'Warm white'], ['Type', 'Neon rope']],
     alt: 'Roll of warm white neon rope light, lit',
   }),
 ];
 
 /* ── What the lights cost ──
-   `posted` is the shop's own price, from its Instagram posts (the reel shows the same light).
+   `posted` is the shop's own price, from its Instagram posts (the reel shows the same light) or its messages.
    `adopted` began as the middle of what similar lights sold for on Flipkart on 20 December 2026; the shop has
    since taken these as its own prices. Every other light here is "Price on request", as the shop asked
    on 20 December 2026. */
@@ -375,11 +375,33 @@ const posted: Record<string, [price: number, where: string]> = {
   'lakzen-cylinder-light-20w': [430, 'DaLKYhvhcpP, 20W cylinder'],
   'hope-candy-cob-spot-3w': [130, 'DhHj2_-ouqI, premium 3W spot'],
   'mini-cob-spot-light': [40, 'DX37PsOhXP9, 2W spot'],
+  'ribbed-deep-cob-spot': [250, 'the shop on WhatsApp, 21 Dec 2026: Lakzen 15W Creta COB, MRP 500'],
+  'deep-spot-light-white': [150, 'the shop on WhatsApp, 21 Dec 2026: Lakzen 8W 3in1 COB, MRP 300'],
+  'neon-rope-light-warm-white': [2000, 'the shop on WhatsApp, 21 Dec 2026: Hope neon rope light 30m, MRP 4000'],
+  'hope-wall-arm-light-w903': [600, 'the shop on WhatsApp, 21 Dec 2026: MRP 1200'],
+  'four-way-cube-wall-light': [250, 'the shop on WhatsApp, 21 Dec 2026: MRP 500'],
+  'star-wall-light': [550, 'the shop on WhatsApp, 21 Dec 2026: MRP 1100'],
+  'globe-wall-light': [750, 'the shop on WhatsApp, 21 Dec 2026: MRP 1700'],
+  'oval-wall-light': [800, 'the shop on WhatsApp, 21 Dec 2026: MRP 1600'],
+  'eight-beam-wall-light': [500, 'the shop on WhatsApp, 21 Dec 2026: MRP 1000'],
+  'six-beam-wall-light': [350, 'the shop on WhatsApp, 21 Dec 2026: MRP 700'],
+  'four-beam-wall-light': [250, 'the shop on WhatsApp, 21 Dec 2026: MRP 500'],
+  'up-down-wall-light': [225, 'the shop on WhatsApp, 21 Dec 2026: MRP 500'],
+  'step-light': [200, 'the shop on WhatsApp, 21 Dec 2026: MRP 400'],
+  'ribbed-surface-spot': [1200, 'the shop on WhatsApp, 21 Dec 2026: MRP 2400'],
+  'hope-surface-spot-white': [600, 'the shop on WhatsApp, 21 Dec 2026: MRP 1300'],
+  'ribbed-track-light': [1200, 'the shop on WhatsApp, 21 Dec 2026: MRP 2400'],
+  'egg-surface-cob-light': [500, 'the shop on WhatsApp, 21 Dec 2026: MRP 1000'],
+  'framed-surface-panel-round': [320, 'the shop on WhatsApp, 21 Dec 2026: MRP 700'],
+  'framed-surface-panel-square': [320, 'the shop on WhatsApp, 21 Dec 2026: MRP 700'],
+  'hope-deep-panel-finned': [350, 'the shop on WhatsApp, 21 Dec 2026: MRP 700'],
+  'hope-jupiter-cob-30w': [700, 'the shop on WhatsApp, 21 Dec 2026: MRP 1400'],
+  'mini-cob-spot-rose-gold': [125, 'the shop on WhatsApp, 21 Dec 2026: MRP 250'],
+  'hope-cob-downlight-3w': [100, 'the shop on WhatsApp, 21 Dec 2026: MRP 200'],
   'track-light': [600, 'DeLv9llBtUe, 30W track light'],
 };
 const adopted: Record<string, [price: number, why: string]> = {
   'lakzen-adjustable-panel-24w-round': [320, "the shop's 24W trimless surface light"],
-  'hope-cob-downlight-3w': [200, '3W COB downlights, ₹143 to ₹294'],
 };
 /* Lakzen is the shop's own brand, so the shop sets these MRPs itself (20 December 2026: twice its price).
    Other makers' MRPs are never worked out this way; they come from the maker or the box. */
@@ -389,13 +411,40 @@ const ownMrp: Record<string, number> = {
   'lakzen-adjustable-panel-18w-square': 400,
   'lakzen-cylinder-light-15w': 540,
   'lakzen-cylinder-light-20w': 860,
+  'ribbed-deep-cob-spot': 500,
+  'deep-spot-light-white': 300,
   'track-light': 1200,
   'lakzen-adjustable-panel-24w-round': 640,
 };
+/* MRPs given by the shop on WhatsApp on 21 December 2026 */
+const sentMrp: Record<string, number> = {
+  'neon-rope-light-warm-white': 4000,
+  'hope-wall-arm-light-w903': 1200,
+  'hope-cob-downlight-3w': 200,
+  'mini-cob-spot-rose-gold': 250,
+  'hope-jupiter-cob-30w': 1400,
+  'hope-deep-panel-finned': 700,
+  'framed-surface-panel-square': 700,
+  'framed-surface-panel-round': 700,
+  'egg-surface-cob-light': 1000,
+  'ribbed-track-light': 2400,
+  'hope-surface-spot-white': 1300,
+  'ribbed-surface-spot': 2400,
+  'step-light': 400,
+  'up-down-wall-light': 500,
+  'four-beam-wall-light': 500,
+  'six-beam-wall-light': 700,
+  'eight-beam-wall-light': 1000,
+  'oval-wall-light': 1600,
+  'globe-wall-light': 1700,
+  'star-wall-light': 1100,
+  'four-way-cube-wall-light': 500,
+};
 const priced = lights.map((p): Product => {
   const [price] = posted[p.slug] ?? adopted[p.slug] ?? [];
-  const mrp = ownMrp[p.slug];
-  return { ...p, ...(price && { price }), ...(mrp && { mrp, mrpSource: "the shop's own MRP for its house brand, 20 Dec 2026" }) };
+  const mrp = ownMrp[p.slug] ?? sentMrp[p.slug];
+  const mrpSource = sentMrp[p.slug] ? 'sent by the shop, 21 Dec 2026' : "the shop's own MRP for its house brand, Dec 2026";
+  return { ...p, ...(price && { price }), ...(mrp && { mrp, mrpSource }) };
 });
 for (const slug of [...Object.keys(posted), ...Object.keys(adopted)]) {
   if (!lights.some((p) => p.slug === slug)) throw new Error(`A price for an unknown light "${slug}"`);
