@@ -109,6 +109,16 @@ const jsonld = {
       {p.options
         ? p.options.map((o, i) => <div data-version-price={o.id} hidden={i > 0}><Price p={o} size="page" /></div>)
         : <Price p={p} size="page" />}
+      <ul class="terms" aria-label="Shipping and payment">
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 6.5h11v10h-11zM13.5 10h4l4 3.5v3h-8zM7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17.5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" /></svg>
+          <p><b>Shipping charges extra</b><span>Not included in the price</span></p>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 5.5h19v13h-19zM2.5 10h19M6 15h4" /></svg>
+          <p><b>Prepaid orders only</b><span>No cash on delivery (COD)</span></p>
+        </li>
+      </ul>
       <div class="pdp__actions">
         <div class="buy" data-buy={cartKey}>
           <div class="qty" role="group" aria-label="Quantity">
