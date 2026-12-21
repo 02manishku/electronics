@@ -2,7 +2,7 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  site: 'https://garg-electronics.vercel.app',
+  site: 'https://gargelectricals.in',
   integrations: [sitemap({ filter: (page) => !/\/(visit|products\/(slim-panel-18w|neoun-rope-light-ip66-50m|mini-cob-spot-light-white))\/$/.test(page) })],
   redirects: {
     '/products/slim-panel-18w/': '/products/lakzen-panel-18w-round/',

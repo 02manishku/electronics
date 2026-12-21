@@ -354,7 +354,7 @@ export const discount = (p: Pick<Product, 'mrp' | 'price'>) =>
   p.mrp && p.price && p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
 
 /* The site's public address, used in WhatsApp messages so they show the product's picture */
-export const SITE = 'https://garg-electronics.vercel.app';
+export const SITE = 'https://gargelectricals.in';
 export const productUrl = (slug: string, colour?: string) => `${SITE}/products/${slug}${colour ? `-${colour}` : ''}/`;
 
 /* A WhatsApp message about one product: the page address goes on its own line, so WhatsApp
